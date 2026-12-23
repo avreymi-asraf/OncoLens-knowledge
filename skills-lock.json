@@ -1,0 +1,40 @@
+{
+  "skills": {
+    "audit-agent-context": {
+      "commit": "9ec90b4f03ae4bf3bdfc098edd18737ae7374527",
+      "computedHash": "0bdab01df24ef088954f92c6e1c3f123c3b122b404ef8a47dae203baf7f9607f",
+      "skillPath": "skills/audit-agent-context/SKILL.md",
+      "source": "avreymi-asraf/skills",
+      "sourceType": "github"
+    },
+    "cortex": {
+      "commit": "9ec90b4f03ae4bf3bdfc098edd18737ae7374527",
+      "computedHash": "cffac963d867a40f6c1ce8eef927c2f5cb413ce4c555bba4b47ad6f8637cb9a5",
+      "skillPath": "skills/cortex/SKILL.md",
+      "source": "avreymi-asraf/skills",
+      "sourceType": "github"
+    },
+    "gemini-deep-research": {
+      "commit": "9ec90b4f03ae4bf3bdfc098edd18737ae7374527",
+      "computedHash": "568ed30f7f5a7524c5791996c680ecf9bf87b30c56ccb2f01075ff62f27c8967",
+      "skillPath": "skills/gemini-deep-research/SKILL.md",
+      "source": "avreymi-asraf/skills",
+      "sourceType": "github"
+    },
+    "grow-autonomy": {
+      "commit": "9ec90b4f03ae4bf3bdfc098edd18737ae7374527",
+      "computedHash": "47f456d33d80d0132ac0ec25488f433e7e51db88a3d8902f239a64019cac609d",
+      "skillPath": "skills/grow-autonomy/SKILL.md",
+      "source": "avreymi-asraf/skills",
+      "sourceType": "github"
+    },
+    "pdf-to-markdown-mcp": {
+      "commit": "9ec90b4f03ae4bf3bdfc098edd18737ae7374527",
+      "computedHash": "43ea660647d6c3f212f0291a0862ff14c9ba4447883bca40efd0d70e1aafbf2a",
+      "skillPath": "skills/pdf-to-markdown-mcp/SKILL.md",
+      "source": "avreymi-asraf/skills",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

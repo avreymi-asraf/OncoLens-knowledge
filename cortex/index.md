@@ -6,6 +6,7 @@
 Nothing yet.
 
 ## Reinforcement learning for small models and agents
+The focus: reinforcement learning that works well on a small model, cheaply and quickly.
 Nothing yet.
 
 ## Cancer progression: staging, response, course of disease

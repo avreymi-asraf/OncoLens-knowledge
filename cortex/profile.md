@@ -8,16 +8,19 @@ In the owner's words:
 
 > We aim to develop a method for training small models to extract relevant information from the medical records of cancer patients. The agent will need to answer questions and evaluate specific patient metrics based on these documents, while also navigating and interpreting the documentation.
 
+As part of this, the owner's focus is how to do reinforcement learning well, cheaply and quickly on small language models (stated 2026-12-23).
+
 The reader is whoever builds that method. The research questions:
 
 1. How is a small model trained to extract information from the medical records of cancer patients?
 2. How is a small model trained with reinforcement learning to navigate a patient's documents, answer questions and evaluate patient metrics?
+   The focus here: what makes reinforcement learning on a small language model work well, at low cost and in little time?
 3. How is the progression of cancer defined and measured, and how does it appear in patient records?
 4. How is cancer treatment documented in patient records, and which treatment facts matter for patient metrics?
 
 A claim or a page earns its place when it changes a decision about what to extract, how to measure it, or how to train and evaluate the model that does it.
 
-In scope: anything that bears on those decisions, including neighbouring fields a good method may come from. Out of scope: clinical advice for individual patients, general oncology with no bearing on records or metrics, and methods for large models with no path to small ones.
+In scope: anything that bears on those decisions, including neighbouring fields a good method may come from, and reinforcement learning on small models in any domain, not only the medical one. Out of scope: clinical advice for individual patients, general oncology with no bearing on records or metrics, and methods for large models with no path to small ones.
 
 ## 2. Sources
 
@@ -42,6 +45,7 @@ New here means: a reader who knows machine learning but not oncology, or oncolog
 Every claim carries a date, and by its kind:
 
 - a result of a model: the model and its size, the dataset, the metric, and what it is compared with;
+- a result about reinforcement learning: also the algorithm, and the compute, time or cost it took, or that the source does not report them;
 - a clinical fact: the cancer type or population, and the edition of the standard;
 - a fact about records: the kind of document, the institution or dataset, and the language.
 

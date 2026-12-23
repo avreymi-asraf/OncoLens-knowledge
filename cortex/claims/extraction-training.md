@@ -1,0 +1,340 @@
+---
+type: claims
+---
+# Training small models for extraction
+
+How small and mid-sized open models do at reading patient records and extracting from them, before and after fine-tuning, and what their size, memory and licence allow.
+
+## qwen3-30b-moe-matches-70b-on-patient-records
+On questions over whole records from breast cancer care, Qwen3-30B-A3B-2507 reached an accuracy of 95.1%, against 95.3% for Llama-3.1-70B, the best model of the comparison.
+- status: checked
+- basis: One preprint, reporting its own measurement.
+  - [[sources/finnish-breast-ehr-ccqa]], results, "Overall model accuracy", and table 1
+- conditions: Released models, bf16 weights, primary question wording (V1); 1,664 question-answer pairs on whole Finnish records of 183 patients in breast cancer screening or treatment. Published 2026-03.
+
+## qwen3-4b-leads-4b-class-on-patient-records
+On the same questions Qwen3-4B-2507 reached 91.1%, against 72.6% for Gemma-3-4B, 74.5% for MedGemma-4B and 79.9% for Llama-3.1-8B.
+- status: checked
+- basis: One preprint, reporting its own measurement.
+  - [[sources/finnish-breast-ehr-ccqa]], table 1
+- conditions: Released models, bf16 weights, primary question wording (V1); 1,664 question-answer pairs on whole Finnish records of 183 patients in breast cancer screening or treatment. Published 2026-03. No model in the study is newer than mid-2025.
+
+## domain-tuning-gave-no-advantage-on-finnish-records
+Models adapted to medicine (MedGemma) or to Finnish (Llama-Poro-2) showed no systematic accuracy advantage over general models of comparable size when answering questions on Finnish records from breast cancer care.
+- status: checked
+- basis: One preprint, reporting its own measurement. The authors state it as a finding; the comparison is between released models, not a controlled experiment.
+  - [[sources/finnish-breast-ehr-ccqa]], "Domain- and language-specialized models", and table 1
+- conditions: Released models, bf16 weights, primary question wording (V1); 1,664 question-answer pairs on whole Finnish records of 183 patients in breast cancer screening or treatment. Published 2026-03. Llama-Poro-2 was scored on a reduced set of 955 pairs because of its short context.
+
+## four-bit-costs-4b-more-than-moe
+Quantizing to 4 bits lowered the accuracy of Qwen3-4B-2507 from 91.1% to 85.3%, and that of Qwen3-30B-A3B from 95.1% to 94.1%.
+- status: checked
+- basis: One preprint, reporting its own measurement.
+  - [[sources/finnish-breast-ehr-ccqa]], table 2
+- conditions: Released models, bf16 weights, primary question wording (V1); 1,664 question-answer pairs on whole Finnish records of 183 patients in breast cancer screening or treatment. Published 2026-03. 8-bit left both within 0.6 points of the full-precision score.
+
+## qwen3-inference-memory-on-patient-records
+Answering over whole patient records took a peak of 8.0 to 15.0 GB of GPU memory with Qwen3-4B in bf16, 57.2 to 61.8 GB with Qwen3-30B-A3B in bf16, and 15.9 to 20.5 GB with the latter in 4 bits.
+- status: checked
+- basis: One preprint, reporting its own measurement.
+  - [[sources/finnish-breast-ehr-ccqa]], table 1 (bf16) and table 2 (4-bit)
+- conditions: Inference only; the lowest and highest peak over the queries, on records of 1,420 to 26,739 tokens. Published 2026-03.
+
+## npc-decision-quality-by-open-model
+In decisions along the care of nasopharyngeal carcinoma, Qwen3.5-35B-A3B scored 70.75 with thinking, gpt-oss-20b 64.07, Qwen3-30B-A3B 57.54 without thinking and Qwen3-8B 52.35, where GPT-5.1 scored 85.58.
+- status: checked
+- basis: One preprint, reporting its own measurement.
+  - [[sources/npc-rubricbench]], supplementary table 2, column DQ
+- conditions: Decision Quality on a 0 to 100 scale scored against rubrics, Focused formulation; records of 405 nasopharyngeal carcinoma patients at two centres in China, prompts in Chinese. Published 2026-10, version of 2026-11. 941 patient-phase units per model.
+
+## staging-below-diagnosis-for-all-models
+In staging nasopharyngeal carcinoma from the record, no one of 30 models scored above 56.0, while in diagnosis the range was 56.8 to 94.7.
+- status: checked
+- basis: One preprint, reporting its own measurement.
+  - [[sources/npc-rubricbench]], abstract, and supplementary table 4, column Staging
+- conditions: Decision Quality on a 0 to 100 scale scored against rubrics, Focused formulation; records of 405 nasopharyngeal carcinoma patients at two centres in China, prompts in Chinese. Published 2026-10, version of 2026-11. 130 staging units. Closed models included. Staging is not the lowest of the six phases for every model: four Qwen models with thinking scored lower still in work-up or follow-up.
+
+## thinking-raises-staging-in-qwen
+In every Qwen model tested both with and without thinking, thinking raised the staging score, for example from 28.08 to 38.17 in Qwen3.5-35B-A3B and from 18.56 to 29.81 in Qwen3-4B.
+- status: checked
+- basis: One preprint, reporting its own measurement. The paper compares Instruct and Thinking versions, which may differ in more than the thinking.
+  - [[sources/npc-rubricbench]], supplementary table 4, rows ending in -T and -I
+- conditions: Decision Quality on a 0 to 100 scale scored against rubrics, Focused formulation; records of 405 nasopharyngeal carcinoma patients at two centres in China, prompts in Chinese. Published 2026-10, version of 2026-11. Six pairs: Qwen3.6-27B, Qwen3.5-35B-A3B, Qwen3-30B-A3B, Qwen3-4B, Qwen3-VL-30B-A3B, Qwen3-VL-8B. 130 staging units.
+
+## thinking-lowers-follow-up-in-most-qwen
+In the follow-up phase, thinking lowered the score in five of the six Qwen pairs, for example from 51.91 to 33.37 in Qwen3-30B-A3B and from 42.71 to 30.21 in Qwen3-4B; only Qwen3.6-27B gained.
+- status: checked
+- basis: One preprint, reporting its own measurement. The paper compares Instruct and Thinking versions, which may differ in more than the thinking.
+  - [[sources/npc-rubricbench]], supplementary table 4, column Follow-up
+- conditions: Decision Quality on a 0 to 100 scale scored against rubrics, Focused formulation; records of 405 nasopharyngeal carcinoma patients at two centres in China, prompts in Chinese. Published 2026-10, version of 2026-11. 161 follow-up units. For Qwen3.5-35B-A3B (68.44 to 65.05) and Qwen3.6-27B (71.99 to 75.44) the confidence intervals overlap.
+
+## medical-7b-8b-models-not-above-qwen3-8b
+None of four medical models of 7B to 8B (Fleming-R1-7B, HealthGPT-Pro-8B, Lingshu-7B, HuatuoGPT-o1-7B) scored above the general Qwen3-8B on decision quality in nasopharyngeal carcinoma.
+- status: checked
+- basis: One preprint, reporting its own measurement. It compares released models, not each medical model with its own base, so it does not isolate the effect of medical training.
+  - [[sources/npc-rubricbench]], supplementary table 2, column DQ
+- conditions: Decision Quality on a 0 to 100 scale scored against rubrics, Focused formulation; records of 405 nasopharyngeal carcinoma patients at two centres in China, prompts in Chinese. Published 2026-10, version of 2026-11. Scores: 50.86, 49.27, 34.56 and 29.85, against 52.35.
+
+## gpt-oss-20b-weak-at-grounding-in-npc
+gpt-oss-20b scored 59.02 on Evidence Grounding in nasopharyngeal carcinoma, below Qwen3-8B at 77.83 and Qwen3-30B-A3B at 80.51.
+- status: checked
+- basis: One preprint, reporting its own measurement.
+  - [[sources/npc-rubricbench]], supplementary table 2, column EG
+- conditions: Evidence Grounding on a 0 to 100 scale scored against rubrics, Focused formulation; records of 405 nasopharyngeal carcinoma patients at two centres in China, prompts in Chinese. Published 2026-10, version of 2026-11. 941 patient-phase units; Qwen3-30B-A3B in its Instruct version.
+
+## qwen3-5-9b-pathology-fields
+Qwen3.5-9B extracted 25 pathology fields with a mean field accuracy of 0.918, against 0.986 for the cloud model GLM-5.3-flash.
+- status: checked
+- basis: One preprint, reporting its own measurement.
+  - [[sources/oral-pathology-decision-models]], abstract, table 3, and section 2.5
+- conditions: Oral cavity cancer pathology reports in English, one centre in India; 1,113 reports, 25 fields; released models, the local ones quantized. Published 2026-11. Output constrained to a JSON schema, temperature 0; thinking off for Qwen3.5-9B and on for the cloud model.
+
+## high-field-accuracy-few-perfect-reports
+At a mean field accuracy of 0.918, Qwen3.5-9B got every one of the 25 fields right in only 5.7% of the reports.
+- status: checked
+- basis: One preprint, reporting its own measurement.
+  - [[sources/oral-pathology-decision-models]], table 3, column "Reports fully correct"
+- conditions: Oral cavity cancer pathology reports in English, one centre in India; 1,113 reports, 25 fields; released models, the local ones quantized. Published 2026-11.
+
+## decision-model-4b-equals-generative-9b
+Tev1, a 4B decision model that picks one option per question instead of generating text, matched the mean field accuracy of Qwen3.5-9B (0.917 against 0.918) at a quarter of the time per report.
+- status: checked
+- basis: One preprint, reporting its own measurement.
+  - [[sources/oral-pathology-decision-models]], section 3.2, table 3, and section 3.8
+- conditions: Oral cavity cancer pathology reports in English, one centre in India; 1,113 reports, 25 fields; released models, the local ones quantized. Published 2026-11. 15.0 s against 60.8 s per report on a consumer machine with an Intel Arc GPU. Tev1 was weaker on numbers binned into categories (0.868 against 0.971) and on nodal fields (0.927 against 0.971).
+
+## probability-threshold-cascade-on-pathology
+In a simulation, sending the answers that Tev1 4B gave with a probability below 0.94 to a stronger model raised mean field accuracy from 0.917 to 0.982, with 37.7% of answers sent on.
+- status: checked
+- basis: One preprint; the cascade was simulated on the same reports.
+  - [[sources/oral-pathology-decision-models]], section 3.7
+- conditions: Oral cavity cancer pathology reports in English, one centre in India; 1,113 reports, 25 fields; released models, the local ones quantized. Published 2026-11. The stronger model was GLM-5.3-flash in the cloud; sending answers to a local Qwen3.5-9B gave at most 0.927. At every threshold from 0.8 up, at least 89% of reports had an answer sent on.
+
+## gemma-4-e4b-triage-of-liver-reports
+Gemma 4 E4B separated hepatocellular carcinoma reports from the rest of 2,864 liver pathology reports with no error.
+- status: checked
+- basis: One preprint, reporting its own measurement. The prompt was tuned on the data the score is reported on, so the score is optimistic.
+  - [[sources/hcc-pathology-two-stage]], "Performance of lightweight gatekeeper models in Stage 1 triage"
+- conditions: German liver pathology reports of one institution; greedy decoding; prompts were refined by hand for each model against the same reference standard. Published 2026-10. Model in BF16.
+
+## 14b-drops-on-contextual-pathology-fields
+In extracting 15 features from liver cancer reports, Ministral 3 14B held on standardized fields (tumour grade 0.992, pT 0.983) and dropped on contextual ones (histological subtype 0.775, with a wide confidence interval of 0.67 to 1.00).
+- status: checked
+- basis: One preprint, reporting its own measurement. Prompts were tuned per model on the evaluated data.
+  - [[sources/hcc-pathology-two-stage]], stage 2, feature extraction
+- conditions: German liver pathology reports of one institution; greedy decoding; prompts were refined by hand for each model against the same reference standard. Published 2026-10. Macro F1, 423 reports; 8-bit model.
+
+## qwen3-6-moe-agent-accepted-in-registry
+In a hospital registry study, clinicians accepted 96.5% of 7,326 results of an extraction agent built on Qwen3.6-35B-A3B that runs inside the hospital.
+- status: checked
+- basis: One preprint by the builders of the system; the values were checked by physicians. The form was refined on some of the same patients.
+  - [[sources/acie-essen]], abstract, the deployment section, table 3, and "Reliability"
+- conditions: Agentic extraction over whole patient contexts, 74 fields, 99 lymphoma patients, University Medicine Essen; each value judged by one physician against the clinical systems. Published 2026-06. 2,886 of the results were empty answers; where the agent gave a value, 96.4% were accepted. The model was served on four H100 GPUs.
+
+## dates-and-timelines-are-the-weak-fields
+An extraction agent built on Qwen3.6-35B-A3B was weakest on dates, accepted in 84.3% of cases, and tables, in 79.8%, against 98.6% for categories; its authors attribute this to the temporal reasoning these need.
+- status: checked
+- basis: One preprint by the builders of the system. The rates are measured; the cause is the authors' reading. The form was refined on some of the same patients.
+  - [[sources/acie-essen]], table 3 and the analysis of rejections by field type
+- conditions: Agentic extraction over whole patient contexts, 74 fields, 99 lymphoma patients, University Medicine Essen; each value judged by one physician against the clinical systems. Published 2026-06.
+
+## medgemma-2-e4b-ehr-agent-scores
+Google reports that MedGemma 2 E4B scores above Gemma 4 E4B, its base, on agent tasks over electronic records: F1 of 27.7 against 10.2 on AgentEHR common tasks, and a success rate of 53.3 against 48.7 on MedAgentBench.
+- status: checked
+- basis: The vendor's own report; nobody independent has repeated it. The card does not state the thinking setting.
+  - [[sources/medgemma-2-card]], "Agentic tool use evaluations"
+- conditions: E4B size. At 26B-A4B the card gives 30.7 against 23.5 and 86.3 against 81.3. Card of 2026-12.
+
+## medgemma-2-gain-small-on-reading-records
+On answering questions about records, the scores Google reports for MedGemma 2 E4B and Gemma 4 E4B are close: 97.4 against 97.1 on its internal text set and 93.7 against 92.1 on EHRNoteQA.
+- status: checked
+- basis: The vendor's own report; the first set is internal and cannot be checked.
+  - [[sources/medgemma-2-card]], "Medical record evaluations", EHR question answering
+- conditions: Accuracy, E4B size, models as released. On an internal test of grounded clinical answers the card gives a wider gap, 94.8 against 85.2. Card of 2026-12.
+
+## medgemma-2-e4b-mcq-gain-replicated
+An independent audit repeated the gain of MedGemma 2 E4B over Gemma 4 E4B on medical exam questions: 84.0% against 75.6% on MedQA with thinking on.
+- status: checked
+- basis: One preprint, independent of the vendor: its own runs, which reproduce the vendor's comparison (82.3 against 74.0 in the card).
+  - [[sources/medgemma-2-audit]], abstract and table 4
+- conditions: MedQA, 1,273 English multiple-choice questions, card sampling settings; 80.2% against 75.4% with thinking off. No task on patient records. Published 2026-12.
+
+## medgemma-2-26b-no-text-gain
+At 26B-A4B the medical post-training of MedGemma 2 brought no gain over Gemma 4 on standard medical exam questions: 92.9% against 93.4% on MedQA.
+- status: checked
+- basis: One preprint, independent of the vendor.
+  - [[sources/medgemma-2-audit]], section 3.4 and table 10
+- conditions: MedQA with thinking on; the same holds for MMLU medical, and for MedXpertQA, which was run with thinking off only. On MedQA altered so that "none of the other answers" is correct, MedGemma 2 gained 3.5 points with thinking and lost 6.0 without. Multiple-choice only: records and agent tasks were not tested. Published 2026-12.
+
+## medgemma-2-e4b-collapses-under-greedy
+With greedy decoding, MedGemma 2 E4B in thinking mode fell to 14.0% on MedQA, against 83.5% with the sampling settings of its card.
+- status: checked
+- basis: One preprint, independent of the vendor; checked in two inference engines.
+  - [[sources/medgemma-2-audit]], section 3.2, "Greedy decoding"
+- conditions: 200 MedQA items, 8,192-token limit. Gemma 4 E4B did not collapse, and greedy decoding without thinking was harmless. Published 2026-12.
+
+## medgemma-2-e4b-needs-long-thinking-budget
+MedGemma 2 E4B needs a long thinking budget: limited to 4,096 tokens it would score 55.9% on MedQA, below the 75.6% that Gemma 4 E4B reaches.
+- status: checked
+- basis: One preprint, independent of the vendor; an estimate by the authors from their longer runs.
+  - [[sources/medgemma-2-audit]], section 3.2, "Token budget"
+- conditions: Median length 3,445 tokens per item against 1,167. MedGemma 2 passes Gemma 4's final accuracy at about 6,600 tokens. MedQA, thinking on. Published 2026-12.
+
+## qwen3-5-4b-ahead-in-long-context
+Measured in one harness, Qwen3.5-4B was ahead of Gemma 4 E4B on two long-context benchmarks: 95.15 against 86.55 on RULER at 64K, and 59.93 against 49.34 on LongBench v2 at 48K.
+- status: checked
+- basis: One table by a third party, NVIDIA, whose own model in it descends from Gemma 4 E4B.
+  - [[sources/nemotron-3-5-bolt-e4b-card]], benchmark table, columns 2 and 3
+- conditions: bf16 weights, one harness run by NVIDIA, general benchmarks. Card of 2026-10. RULER without reasoning, LongBench v2 with it. On LongMemEval, about memory over long conversations, Gemma 4 E4B was ahead, 70.95 against 66.85, and behind when both were quantized to 4 bits.
+
+## qwen3-5-4b-ahead-in-multi-turn-tool-use
+In the same harness Qwen3.5-4B scored 75.06 on Tau2-Bench, a multi-turn tool-use benchmark, against 38.50 for Gemma 4 E4B.
+- status: checked
+- basis: One table by a third party, NVIDIA, whose own model in it descends from Gemma 4 E4B. The two vendors' own cards show a gap in the same direction.
+  - [[sources/nemotron-3-5-bolt-e4b-card]], benchmark table, row Tau2-Bench
+  - [[sources/qwen3-5-9b-card]], benchmark table, row TAU2-Bench
+  - [[sources/gemma-4-card]], benchmark table, row Tau2
+- conditions: bf16 weights, one harness run by NVIDIA, general benchmarks. Card of 2026-10. Reasoning on. Vendors' own figures, under setups of their own: 79.9 for Qwen3.5-4B, 42.2 for Gemma 4 E4B.
+
+## gemma-4-e4b-ahead-in-grounding-and-restraint
+In the same harness Gemma 4 E4B was ahead of Qwen3.5-4B on answering from given passages (34.73 against 24.66 on GaRAGe) and on a test of when to call a tool (62.90 against 37.85 on When2Call).
+- status: checked
+- basis: One table by a third party, NVIDIA, whose own model in it descends from Gemma 4 E4B.
+  - [[sources/nemotron-3-5-bolt-e4b-card]], benchmark table, rows GaRAGe, When2Call Multi-Turn and RAGTruth
+- conditions: bf16 weights, one harness run by NVIDIA, general benchmarks. Card of 2026-10. On RAGTruth the two were close: 76.97 and 75.60. Quantized to 4 bits, the GaRAGe lead vanished (30.91 against 31.78). Reasoning on.
+
+## moe-30b-class-long-context
+In one harness, on the long-context benchmark AA-LCR, Qwen3.6-35B-A3B scored 61.06, Gemma 4 26B-A4B 57.56, Nemotron 3.5 Lightning 30B-A3B 52.00 and gpt-oss-20b 32.88.
+- status: checked
+- basis: One table by NVIDIA, the vendor of the third model.
+  - [[sources/nemotron-3-5-lightning-card]], benchmark table, row AA-LCR
+- conditions: Mixture-of-experts models with 20B to 36B parameters; a general benchmark. Card of 2026-08.
+
+## gemma-4-sizes-differ-in-long-context
+Google reports that on finding eight items in 128K tokens (MRCR v2) Gemma 4 12B scores 43.4% and 26B-A4B 44.1%, while E4B scores 25.4%.
+- status: checked
+- basis: The vendor's own report.
+  - [[sources/gemma-4-card]], benchmark table, "Long Context"
+- conditions: A general benchmark. The card carries no date; captured 2026-12.
+
+## extractbench-qwen3-5-over-gemma-4
+On extracting values from PDF documents into a schema, Qwen3.5-4B and 9B scored a value F1 of 82.4 and 86.1, against 69.6 for Gemma 4 E4B, 45.4 for 12B and 70.3 for 26B-A4B.
+- status: checked
+- basis: Posted by the authors of the benchmark on the model pages, not verified by a third party. How the output was constrained is not stated for most of these runs, and the paper gave its Gemma and Qwen models different constraints, so part of the gap may come from the setup.
+  - [[sources/extractbench-hf-results]], lines with task_id "mean"
+  - [[sources/extractbench]], abstract, and the passage on self-hosted models
+- conditions: ExtractBench, 370 general business documents read as page images, so vision counts too; one pass, models as released. Posted 2026-08.
+
+## long-documents-defeat-small-extractors
+On the long documents of ExtractBench, none of nine Qwen3.5, Qwen3.6 and Gemma 4 models up to 36B reached a value F1 above 38.1.
+- status: checked
+- basis: Posted by the authors of the benchmark on the model pages, not verified by a third party.
+  - [[sources/extractbench-hf-results]], lines with task_id "long"
+- conditions: Page images, one-shot extraction of the whole document; Qwen3.5-4B 27.3, 9B 32.2, Gemma 4 26B-A4B 28.9; the highest is Qwen3.6-35B-A3B. Posted 2026-08, that last one 2026-12.
+
+## qwen3-5-4b-weak-at-free-schema-following
+Asked for structured output, Qwen3.5-4B met every structural requirement in 36.25% of prompts, against 76.65% for Gemma 4 E4B, 79.75% for Qwen3-8B and 91.95% for gpt-oss-20b.
+- status: checked
+- basis: One vendor's benchmark; the vendor sells other small models. On the two other structured-output benchmarks in the same table the gap between Qwen3.5-4B and Gemma 4 E4B is under 3 points.
+  - [[sources/ifstruct]], "Results", first column
+- conditions: IFStruct v1.0, 2,000 prompts, JSON or YAML; only the structure is scored, not the content. Published 2026-06.
+
+## valid-json-is-not-correct-values
+Across 21 models that filled a schema from a text, the best share of correct values was 0.804, while most models produced valid structure in more than 95% of records.
+- status: checked
+- basis: One preprint, reporting its own measurement. The authors rank a model of their own among them.
+  - [[sources/structured-output-benchmark]], text leaderboard, second column, and the text on value accuracy and failure types
+- conditions: SOB, 5,000 text records from general question-answering data. Published 2026-04.
+
+## gpt-oss-20b-last-in-schema-extraction
+gpt-oss-20b had the lowest value accuracy of the 21 models, 0.667, and failed to produce parseable JSON in 13.2% of records.
+- status: checked
+- basis: One preprint, reporting its own runs; its authors rank a model of their own. Liquid AI ran the same benchmark's text part with another summary score and found gpt-oss-20b the best of its 15 models, so the result depends on the setup.
+  - [[sources/structured-output-benchmark]], text leaderboard, second column, and failure type 1
+  - [[sources/ifstruct]], "Results", third column
+- conditions: SOB, text records; Qwen3.5-35B 0.801 and Gemma-4-31B 0.778 on the same data. Published 2026-04.
+
+## fine-tuning-closes-gap-between-small-bases
+After LoRA fine-tuning on one extraction task, Llama-3.1-8B, Qwen3.5-4B and Gemma-3-4B ended within 0.6 points of each other (F1 0.968, 0.966 and 0.962), although before it, at the best prompt of each, they stood at 0.698, 0.758 and 0.621.
+- status: checked
+- basis: One preprint from a company that uses such a model in production, reporting its own runs.
+  - [[sources/merchant-extraction-lora]], table of fine-tuned results and table III
+- conditions: Ten fields from one-line bank transaction strings, trained on the company's transaction data labelled by experts; each run reported at the checkpoint that did best on the test set, which flatters all of them. Not medical, not long. Published 2026-09.
+
+## sub-1b-model-nearly-enough-for-short-extraction
+On the same task the fine-tuned Qwen3.5-0.8B reached an F1 of 0.948, against 0.966 for Qwen3.5-4B.
+- status: checked
+- basis: One preprint from a company that uses such a model in production, reporting its own runs.
+  - [[sources/merchant-extraction-lora]], table of fine-tuned results
+- conditions: Ten fields from one-line bank transaction strings; checkpoints chosen on the test set. Published 2026-09.
+
+## two-small-bases-tie-on-staging-after-lora
+After the same LoRA fine-tuning, Qwen2.5-3B and Qwen3-4B tied on nodal staging (0.890) and on metastatic staging (0.730) from CT reports.
+- status: checked
+- basis: One preprint, one run per model. The labels came from screening the reports for keywords, so the task may be easier than staging in practice.
+  - [[sources/radlite]], table 3, and "Complementary Model Strengths"
+- conditions: Accuracy on held-out body CT reports; both models scored 0 before training. Published 2026-05.
+
+## bases-diverge-on-comparing-reports-over-time
+In that same training, the two models parted on comparing a report with an earlier one: Qwen3-4B rose from 0.542 to 0.923, while Qwen2.5-3B fell from 0.493 to 0.293.
+- status: checked
+- basis: One preprint, one run per model.
+  - [[sources/radlite]], section 4.1 and table 3, row "Temporal Comp."
+- conditions: Jaccard score on radiology reports; multi-task LoRA on 162K samples. Published 2026-05.
+
+## medical-tuning-helps-gemma-3
+On a suite of medical benchmarks, MedGemma beat the Gemma 3 model it came from, with a mean win rate of 0.378 against 0.321 at 4B and 0.502 against 0.461 at 27B.
+- status: checked
+- basis: One preprint, reporting its own measurement.
+  - [[sources/medmarks]], comparison of medical fine-tunes with base models, and table 4
+- conditions: Medmarks-V, verifiable medical questions, not records. The win rate is relative to the models compared. Published 2026-05.
+
+## general-qwen3-4b-above-medgemma-4b
+On the same suite the general Qwen3-4B with thinking had a higher mean win rate than MedGemma 4B, 0.489 against 0.378.
+- status: checked
+- basis: One preprint, reporting its own measurement.
+  - [[sources/medmarks]], table 4
+- conditions: Medmarks-V; first generation of MedGemma. Published 2026-05.
+
+## 2b-model-fails-when-it-must-navigate
+Given the whole case, Qwen3.5-2B named the right diagnosis in 82.0% of cases; when it had to ask for each piece through tools, in 51.3%, while Qwen3.6-35B-A3B went only from 90.4% to 83.6%.
+- status: checked
+- basis: One preprint, reporting its own measurement. The two settings use different sets of cases, so the drops are not exact.
+  - [[sources/mimic-note-extract]], table 4, sections 6.1 and 6.2, and appendix G.4
+- conditions: Hospital records from MIMIC, 2,400 cases of four diseases against 10,000 of nineteen, emergency diagnoses, no reasoning mode, no fine-tuning. Published 2026-11.
+
+## community-trains-on-qwen3-5
+On 2026-12-23 the Hugging Face hub counted 1,689 adapters and 2,174 fine-tunes built on Qwen3.5-4B, and 1,374 and 1,952 on Qwen3.5-9B, against 618 and 659 on Gemma 4 E4B and 222 and 412 on Gemma 4 12B.
+- status: checked
+- basis: The hub's own record. It shows use, not quality.
+  - [[sources/hf-model-metadata-2026-12]], field childrenModelCount
+- conditions: Instruction-tuned versions. The counts include tests and duplicates; Gemma 4 12B is about three months younger than the others. The older Qwen3-8B still has more than any of these.
+
+## qwen-moe-exceeds-30b
+Every Qwen mixture-of-experts model since version 3.5 in the list is above 30B: 36.0B stored parameters for Qwen3.5-35B-A3B and Qwen3.6-35B-A3B, and 56.8B for Qwen4-35B-A3B, whose card adds 20B of n-gram embedding and 2B for token prediction to the 35B.
+- status: checked
+- basis: The hub's own record and the vendor's card.
+  - [[sources/hf-model-metadata-2026-12]], field safetensors_total
+  - [[sources/qwen4-35b-a3b-card]], model overview
+- conditions: As served on 2026-12-23; three models in the list. All three carry the Apache 2.0 licence tag.
+
+## stored-size-of-moe-near-30b
+Of four mixture-of-experts models near 30B, Gemma 4 26B-A4B stores 25.8B parameters, gpt-oss-20b 20.9B, Qwen3-30B-A3B-2507 30.5B and Nemotron 3.5 Lightning 31.6B.
+- status: checked
+- basis: The hub's own record.
+  - [[sources/hf-model-metadata-2026-12]], field safetensors_total
+- conditions: As served on 2026-12-23. All but the Nemotron, whose licence tag is "other", carry the Apache 2.0 tag.
+
+## hebrew-scores-of-moe-near-30b
+On the Hebrew LLM leaderboard, Gemma 4 26B-A4B is ahead of Qwen3-30B-A3B-Thinking on all five tasks, and of Nemotron 3 Nano 30B-A3B on all but trivia.
+- status: checked
+- basis: The leaderboard's own table; general Hebrew.
+  - [[sources/hebrew-llm-leaderboard]], the lines of the three models
+- conditions: For example 46.0 against 12.4 and 20.5 on pairwise summaries, and 27.3 against 1.0 and 7.0 on translation. The lead over the Qwen on trivia and Winograd questions is only about one point. Nothing clinical. The board lists no Qwen3.5 model below 122B and no Gemma 4 below 26B. Table of 2026-08.
+
+## qwen3-5-small-above-older-qwen-moe
+Qwen reports that its Qwen3.5-9B and 4B score above the older Qwen3-30B-A3B with thinking on long context (63.0 and 57.0 against 49.0 on AA-LCR) and on multi-turn tool use (79.1 and 79.9 against 41.9 on TAU2-Bench).
+- status: checked
+- basis: The vendor's own report on its own models.
+  - [[sources/qwen3-5-9b-card]], benchmark table, rows AA-LCR and TAU2-Bench
+- conditions: General benchmarks, models as released. Card of 2026-03.

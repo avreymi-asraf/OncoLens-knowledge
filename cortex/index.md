@@ -3,11 +3,13 @@
 > The map: one line per page, claims file and open question, under the area it belongs to. Updated in the same commit as the change. What this cortex is for: [[profile]].
 
 ## Training small models for extraction
-Nothing yet.
+- Claims: [[claims/extraction-training]]
+- [[pages/choosing-a-small-base-model]]: which open model to train, up to 12B or about 30B for a mixture of experts; the shortlist of December 2026 and what it rests on.
 
 ## Reinforcement learning for small models and agents
 The focus: reinforcement learning that works well on a small model, cheaply and quickly.
-Nothing yet.
+- Claims: [[claims/reinforcement-learning]]
+- [[pages/cost-of-rl-on-a-small-model]]: GPU-hours and memory of published runs on 4B to 30B models, and what breaks in a mixture of experts.
 
 ## Cancer progression: staging, response, course of disease
 Nothing yet.
@@ -16,4 +18,7 @@ Nothing yet.
 Nothing yet.
 
 ## Open questions
-None yet. The research questions the cortex serves are in [[profile]].
+- [[questions/which-small-base-wins-after-training]]: narrowed to a shortlist; needs a trial on the task itself.
+- [[questions/how-small-models-read-hebrew-records]]: no clinical evidence found.
+
+The research questions the cortex serves are in [[profile]].

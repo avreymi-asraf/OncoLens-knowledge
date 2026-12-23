@@ -338,3 +338,88 @@ Qwen reports that its Qwen3.5-9B and 4B score above the older Qwen3-30B-A3B with
 - basis: The vendor's own report on its own models.
   - [[sources/qwen3-5-9b-card]], benchmark table, rows AA-LCR and TAU2-Bench
 - conditions: General benchmarks, models as released. Card of 2026-03.
+
+## inkling-2-mini-size-and-terms
+Inkling 2 Mini is a mixture-of-experts model of 26.4B stored parameters, of which 3.4B are active in one pass, and its middle layers run three times for every token; it is under the Apache 2.0 licence.
+- status: checked
+- basis: The vendor's card; the stored size is confirmed by the hub's own record.
+  - [[sources/inkling-2-mini-card]], architecture and parameters
+  - [[sources/hf-model-metadata-2026-12]], field safetensors_total and the licence tag, line of Inkling-2-Mini
+- conditions: The vendor counts 5.4B effective active parameters because of the three passes. Released 2026-11-20.
+
+## inkling-2-mini-ahead-of-gemma-4-31b
+Thinking Machines reports its Inkling 2 Mini ahead of Gemma 4 31B on long documents (66.9% against 52.9% on LongBench v2), on tool use (82.7% against 54.2% on MCP Atlas) and on the rate of not hallucinating (63.4% against 14.5% on AA-Omniscience).
+- status: checked
+- basis: The vendor's own report on its own model and on a rival's.
+  - [[sources/inkling-2-mini-card]], evaluation table
+- conditions: Models as released; general benchmarks. Gemma 4 26B-A4B and the Qwen3.5 models are not in the table. On following complex constraints the two are close (33.4% and 31.6%). Card of 2026-11.
+
+## inkling-2-mini-weaker-outside-english
+The vendor of Inkling 2 Mini warns that its output can be worse in languages other than English, that it can get stuck in long reasoning loops, and that it should not be used in medicine without further fine-tuning and validation.
+- status: checked
+- basis: The vendor's own statement of limitations.
+  - [[sources/inkling-2-mini-card]], limitations
+- conditions: The only other language named is Chinese, where it saw clipped phrasing and mixed languages; Hebrew is not mentioned. Card of 2026-11.
+
+## inkling-2-mini-level-with-qwen4-on-extraction
+A researcher at a document extraction company found Inkling 2 Mini at low effort slightly better than Qwen4-35B-A3B at high effort in extracting information from long inputs.
+- status: checked
+- basis: One post on X, without scores, sample size or data.
+  - [[sources/inkling-vs-qwen4-extraction-post]], the post
+- conditions: A private benchmark; the two models ran on different servers. The post writes "Qwen4 35b". Posted 2026-12.
+
+## json-only-training-cost-inkling-its-reasoning
+Training Inkling 2 Mini on JSON answers alone cut its mathematics with thinking from 50 of 50 to 5 of 50; adding the model's own thinking traces to the data brought it back to 49 of 50, with 87.12% on the Structured Output Benchmark against 88.1%.
+- status: checked
+- basis: One person's report on X of their own two runs.
+  - [[sources/inkling-2-mini-halo-sob]], posts 1 to 3
+- conditions: The second run: 3,529 rows, LoRA of rank 16, about 30 minutes on one H200. The benchmark score before training is not given. Not medical. Posted 2026-12.
+
+## nuextract3-lifts-qwen3-5-4b-on-extraction
+NuExtract3, a fine-tune of Qwen3.5-4B for structured extraction, scored 0.651 where its base scored 0.417, and the outputs that were not valid JSON fell from 229 to 27.
+- status: checked
+- basis: The vendor's own report on its own model.
+  - [[sources/nuextract3-card]], structured extraction table
+- conditions: About 600 general documents, images included, on an internal benchmark; the base ran with thinking, which often looped until the limit of 65,000 tokens. The table calls the model "NuExtract3.4_4B-RL"; the method, data and cost of its training are not described. Card of 2026-08.
+
+## gemma-4-e4b-ahead-of-qwen3-5-in-nuextract-test
+As released, Gemma 4 E4B scored 0.538 in structured extraction, above Qwen3.5-9B at 0.479 and Qwen3.5-4B at 0.417, and failed to give valid JSON 31 times against 170 and 229.
+- status: checked
+- basis: A third party's measurement on an internal benchmark, by a vendor that sells extraction.
+  - [[sources/nuextract3-card]], structured extraction table
+- conditions: About 600 general documents, images included; temperature 0.25, up to 65,000 tokens for thinking and answer. The vendor puts the failures down to repetition loops in the reasoning of small models. The 95% intervals of Gemma 4 E4B and Qwen3.5-9B come within 0.006 of each other. Card of 2026-08.
+
+## larger-gemma-4-better-after-extraction-training
+Of Expand's three extraction models built on Gemma 4, the larger the base, the higher the score: 83.25 for E2B, 86.38 for E4B and 89.45 for 12B.
+- status: draft
+- basis: The vendor's own report on its own models.
+  - [[sources/expand-extruct-card]], table of sizes, and "Training"
+- conditions: Extract Index with shuffled SQuAD 2.0 questions, 1,997 requests on general text; LoRA of rank 32 with added extraction heads, as described in the card of the E4B model; that the other two were trained the same way is implied, not stated. No scores before training and no other family. Card of 2026-12.
+
+## small-model-builds-kidney-cancer-database
+Llama-3-8B, without training, filled 14 fields from 130,509 notes of 8,366 patients operated on for suspected kidney or upper tract urothelial cancer, and agreed with a database kept by hand in 97.5% of the values.
+- status: checked
+- basis: One peer-reviewed study, reporting its own measurement.
+  - [[sources/nephrectomy-llm-database]], abstract and results
+- conditions: One health system in the United States; narrow questions with fixed answers, written with clinicians. Agreement by field ran from 74.2% to 99.5%. In the disagreements, reviewers sided with the model in 10 of 14 fields. Values on which both agreed were not checked. Published 2026-08.
+
+## kidney-database-leaves-progression-open
+The kidney cancer study extracted baseline fields only, and leaves recurrence, progression and response to treatment to future work.
+- status: checked
+- basis: The authors' own statement.
+  - [[sources/nephrectomy-llm-database]], limitations
+- conditions: Llama-3-8B, 14 operative, pathology and radiology fields. Published 2026-08.
+
+## tool-trace-tuning-cuts-4b-errors
+Fine-tuning Qwen3.5-4B on 2,307 recorded runs of a larger model, tool calls included, cut its errors in coding invoices from 25.7% to 14.6%.
+- status: checked
+- basis: One company's report of its own system.
+  - [[sources/morphik-invoice-4b]], "Generating training data" and "Results"
+- conditions: LoRA, loss on the tool calls and the final answer only; 553 invoices of the development set, kept out of training and later in time. Not medical. Undated page, read 2026-12.
+
+## agreement-between-runs-flags-wrong-answers
+When a fine-tuned Qwen3.5-4B was run five times on an invoice and at least three of the four later runs agreed with the first, the first answer was right 95% of the time, and otherwise 38%.
+- status: checked
+- basis: One company's report of its own system.
+  - [[sources/morphik-invoice-4b]], "Closing the gap"
+- conditions: 400 invoices not used in training. An error that all runs share is not caught this way. Not medical. Undated page, read 2026-12.

@@ -88,3 +88,45 @@ GRPO on all parameters of Qwen3.5-9B took 24 steps and 91.20 GPU-hours in mathem
 - basis: One preprint, reporting its own runs; GRPO is the baseline there and not the authors' method.
   - [[sources/copes-low-memory-rl]], table 5
 - conditions: Mathematics, prompt batch of 64, NVIDIA A100 GPU-hours on one server with eight of them. Published 2026-08, version of 2026-12.
+
+## rl-lifts-qwen3-5-on-healthbench
+Reinforcement learning on medical rubrics raised Qwen3.5-4B from 43.7 to 69.2 and Qwen3.5-9B from 48.5 to 72.1 on HealthBench.
+- status: checked
+- basis: The report of a company that sells such training, on its own runs.
+  - [[sources/goaly-healthbench-rl]], "Evaluation and results"
+- conditions: All 5,000 conversations, graded by GPT-4.1. The training prompts came with rubrics in the format of the benchmark. Advice in conversation, not extraction; on the theme of clinical data tasks the gains were 18.9 and 9.8. Compute is not reported. Published 2026-12.
+
+## rubric-reward-alone-collapsed-4b
+With the rubric reward alone, Qwen3.5-4B collapsed in training: its validation score fell to 12.6 at step 1,000, where it reached 68.6 once answers that leaked planning notes got no reward and the rubric was fitted to the reader.
+- status: checked
+- basis: The report of a company that sells such training, on its own runs.
+  - [[sources/goaly-healthbench-rl]], "Training Qwen3.5 with async RL on medical rubrics"
+- conditions: 500 held-out conversations graded by GPT-4.1; the source does not say from which set. With the first of the two changes alone it was 43.3. In the first run 385 of 500 answers never finished. Published 2026-12.
+
+## pass-fail-reward-leaves-most-prompts-dead
+With a pass-or-fail reward and 8 attempts per question, only 36% of medical questions gave Qwen3.5-4B any difference between attempts to learn from; partial credit raised that to 70%, and 16 attempts only to 45%.
+- status: checked
+- basis: An article on X by the founder of a company that builds training tasks, reporting their own runs.
+  - [[sources/iofold-rl-run-failures]], mirage 1
+- conditions: 240 questions of HealthBench Professional; penalties could take the partial credit below zero. Published 2026-12.
+
+## partial-credit-rewards-failing-answers
+Partial credit also put 13.8% of the failing answers of Qwen3.5-4B above their group's average, so that GRPO would reward them; counting side points only after the main decision was right cut that to 6.8%.
+- status: checked
+- basis: An article on X by the founder of a company that builds training tasks, reporting their own measurement.
+  - [[sources/iofold-rl-run-failures]], mirage 2
+- conditions: Groups of 16 attempts with both passes and failures, HealthBench Professional. Published 2026-12.
+
+## final-answer-only-tuning-breaks-navigation
+Supervised fine-tuning on only the last call of multi-turn runs lowered the loss by 97% and the valid plans on new tasks from 15 of 16 to 0 of 16: 13 of the 16 attempts submitted before reading any record.
+- status: checked
+- basis: An article on X by the founder of a company that builds training tasks, reporting one run.
+  - [[sources/iofold-rl-run-failures]], mirage 4
+- conditions: 16 attempts; the model of this run is not named. Published 2026-12.
+
+## inkling-2-mini-needs-higher-learning-rate
+GRPO with LoRA on Inkling 2 Mini stayed flat for 28 steps at learning rates of 5e-6 to 3.5e-5, where only about half the tokens moved the way the reward asked; at 3e-4 it was 74%.
+- status: checked
+- basis: An article on X by the founder of a company that builds training tasks, reporting their own runs.
+  - [[sources/iofold-rl-run-failures]], mirage 5
+- conditions: Private science environments. The 74% is a probe of one update, not a training result; a gain on new tasks (16.1% to 35.5% passed) is reported only for the much larger Inkling 2 Small. The author puts it down to noise from expert routing. Published 2026-12.

@@ -9,7 +9,7 @@
 ## Reinforcement learning for small models and agents
 The focus: reinforcement learning that works well on a small model, cheaply and quickly.
 - Claims: [[claims/reinforcement-learning]]
-- [[pages/cost-of-rl-on-a-small-model]]: GPU-hours and memory of published runs on 4B to 30B models, and what breaks in a mixture of experts.
+- [[pages/cost-of-rl-on-a-small-model]]: GPU-hours and memory of published runs on 4B to 30B models, what breaks in a mixture of experts, and how a run can fail without showing it.
 
 ## Cancer progression: staging, response, course of disease
 Nothing yet.

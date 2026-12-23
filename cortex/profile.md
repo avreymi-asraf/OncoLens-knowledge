@@ -20,25 +20,9 @@ The reader is whoever builds that method. The research questions:
 
 A claim or a page earns its place when it changes a decision about what to extract, how to measure it, or how to train and evaluate the model that does it.
 
-In scope: anything that bears on those decisions, including neighbouring fields a good method may come from, and reinforcement learning on small models in any domain, not only the medical one. Out of scope: clinical advice for individual patients, general oncology with no bearing on records or metrics, and methods for large models with no path to small ones.
+In scope: anything that bears on those decisions, including neighbouring fields a good method may come from, and reinforcement learning on small models in any domain, not only the medical one.
 
-## 2. Sources
-
-| Kind | What it is worth here |
-|---|---|
-| paper, article, documentation, talk | It reports. A claim that rests only on these says what is reported. |
-| clinical standard or guideline (RECIST, TNM, CTCAE) | It defines. It is the authority on its own rules, not on how clinicians apply or record them. |
-| dataset, code | It can be looked at. The extract names the version that was looked at. |
-| experiment | We observed it. The text of its extract is the experiment's record, with its repository and commit. |
-| statement | The owner told us, or a named person did through the owner. |
-
-Quotes: a claim quotes its source when the wording matters. For a clinical standard it always does.
-
-Where they live: `../sources/raw/`, `../sources/extract/<source-id>.md`. A source id is lowercase words joined by hyphens. A source that changes is stored per version, with the version at the end of the id (`recist-1.1`, `<repo>-<short commit>`).
-
-This repository is public: no patient information, and only passages of copyrighted texts (`AGENTS.md`).
-
-## 3. Claims
+## 2. Claims
 
 New here means: a reader who knows machine learning but not oncology, or oncology but not machine learning, would not already know it.
 
@@ -49,7 +33,7 @@ Every claim carries a date, and by its kind:
 - a clinical fact: the cancer type or population, and the edition of the standard;
 - a fact about records: the kind of document, the institution or dataset, and the language.
 
-## 4. Pages
+## 3. Pages
 
 Page types: concept, method, comparison, dataset, clinical standard.
 
@@ -64,7 +48,7 @@ Areas of the index, which are also the categories of the claims:
 
 A claims file is created with its first claim.
 
-## 5. Moments
+## 4. Moments
 
 `verify`: at the end of every `add`.
 `consolidate`: when about 20 claims sit in no page, and before a design decision that leans on the cortex.

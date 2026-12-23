@@ -391,7 +391,7 @@ As released, Gemma 4 E4B scored 0.538 in structured extraction, above Qwen3.5-9B
 
 ## larger-gemma-4-better-after-extraction-training
 Of Expand's three extraction models built on Gemma 4, the larger the base, the higher the score: 83.25 for E2B, 86.38 for E4B and 89.45 for 12B.
-- status: draft
+- status: checked
 - basis: The vendor's own report on its own models.
   - [[sources/expand-extruct-card]], table of sizes, and "Training"
 - conditions: Extract Index with shuffled SQuAD 2.0 questions, 1,997 requests on general text; LoRA of rank 32 with added extraction heads, as described in the card of the E4B model; that the other two were trained the same way is implied, not stated. No scores before training and no other family. Card of 2026-12.
@@ -423,3 +423,88 @@ When a fine-tuned Qwen3.5-4B was run five times on an invoice and at least three
 - basis: One company's report of its own system.
   - [[sources/morphik-invoice-4b]], "Closing the gap"
 - conditions: 400 invoices not used in training. An error that all runs share is not caught this way. Not medical. Undated page, read 2026-12.
+
+## 4b-and-9b-level-after-same-extraction-training
+Given the same extraction data in four set-ups and two training mixes, Qwen3.5-4B ended ahead of Qwen3.5-9B in five of the eight pairs, and never more than 1.0 point behind.
+- status: checked
+- basis: One preprint, reporting its own runs.
+  - [[sources/lingdt-extract-paper]], table D5, columns Extract-only and Joint SFT
+- conditions: Macro-F1 on ten sets of dialogue, finance and events in English and Chinese, with exact boundaries; not medical. The models mark the answer in the text and do not write it. The best model of each run was chosen on the same sets it is scored on; the number of runs and the length of the texts are not given in the part stored. Trained on extraction alone, each led in two of four (averages 81.3 and 80.8); the larger leads of the 4B, 3 to 9 points, come from joint training with other tasks, where the 9B lost 1 to 11 points. Qwen3.5-27B stayed ahead of the 4B in all eight, by 1.4 to 5.8 points. The settings of the training are described for the 4B only. Published 2026-12.
+
+## ling-3-tiny-moe-below-4b-after-extraction-training
+The mixture-of-experts model Ling-3.0-Tiny ended 4 to 14 points below Qwen3.5-4B in extraction after the same training, in all eight pairs, though after joint training it was 2.3 to 2.8 points better at choosing among given answers.
+- status: checked
+- basis: One preprint, reporting its own runs.
+  - [[sources/lingdt-extract-paper]], table D5, and table 2, column Acc.
+- conditions: Macro-F1 on ten sets of dialogue, finance and events in English and Chinese, with exact boundaries; not medical. The models mark the answer in the text and do not write it. The best model of each run was chosen on the same sets it is scored on; the number of runs and the length of the texts are not given in the part stored. The size of Ling-3.0-Tiny is not in the part stored, and the settings of the training are described for the 4B only. Choosing is a mean over twelve sets, given for joint training only. Published 2026-12.
+
+## trained-4b-above-untrained-27b-in-extraction
+Qwen3.5-4B trained to mark the spans of the answers reached 80.1 in extraction, where the untrained Qwen3.5-27B, writing its answers, had 65.1 and the untrained 4B 46.1.
+- status: checked
+- basis: One preprint, reporting its own runs.
+  - [[sources/lingdt-extract-paper]], table D1(a) and section 4.2
+- conditions: Macro-F1 on ten sets of dialogue, finance and events in English and Chinese, with exact boundaries; not medical. The trained model marks the answer in the text; the untrained ones write it. The 80.1 is one of four set-ups, trained on extraction together with three other kinds of task; the four ended between 77.4 and 82.9. The best trained model of each run was chosen on the same sets it is scored on; the number of runs and the length of the texts are not given in the part stored. Exact boundaries, we think, favour a model that marks over one that writes; the authors say the scores mix the effects of training, output form and way of locating. By Micro-F1 the lead over the 27B is 6.5 points (76.9 against 70.5). Published 2026-12.
+
+## osler-4b-within-1-point-of-9b-on-clinical-documents
+Two medical models that choose among given answers, trained partly on hospital notes by one author, scored 82.7% (4B) and 83.7% (9B) on clinical documents and record tasks; the decision models they started from were already level, at 68.5% and 68.3%.
+- status: checked
+- basis: One preprint by the maker of the models, on their own benchmark.
+  - [[sources/osler-medical-decision-models]], table 3, column Clin.; section 3; and the lines from the model cards
+- conditions: Mean of two sets, 17,356 questions, which share question templates with the training data. The starting models were built by others on Qwen3.5-4B and Qwen3.5-9B, which in their plain form had 58.9% and 61.7%. On general medical questions the 9B stayed 3.8 points ahead. Training used batches of at most 8,192 tokens; the 4B took 14.1 hours on one GPU. Published 2026-11.
+
+## clinical-decision-models-fail-on-unseen-question-form
+On a form of question kept out of their training, the two Osler models fell to 35.6% (9B) and 24.5% (4B), below the 45.9% and 59.7% of the models they were built from.
+- status: checked
+- basis: One preprint by the maker of the models.
+  - [[sources/osler-medical-decision-models]], limitations, item 3
+- conditions: 514 questions over synthetic records, 94.4% of them with the same answer, so if the figures are plain accuracy, which the passage does not say, always giving that answer would score higher than any of the four. One of three forms kept out in that set; the others are not reported in the part stored. Published 2026-11.
+
+## tuning-on-notes-costs-general-knowledge
+In one author's runs, plain fine-tuning on hospital notes and record tasks raised the scores on such material and lowered accuracy on an outside panel of seven medical question sets by 2 to 4 points; a final recipe that combined several changes, among them holding the model close to its starting point, showed no loss at 9B and about 1 point at 4B.
+- status: checked
+- basis: One preprint, reporting its own earlier and final runs.
+  - [[sources/osler-medical-decision-models]], introduction, item 1; table 2; limitations, item 2
+- conditions: The recipe also used distillation, reweighting and varied numbers of options; which of them helped is not separated. An earlier stage with a stronger teacher, listed as 4/9B, had already cut the loss to 1.2 points, so the final recipe is not shown to have helped at 4B. The author calls table 2 a history of runs and not a controlled comparison. Models that choose among given answers. Published 2026-11.
+
+## lora-on-attention-only-kept-medical-knowledge
+In one author's earlier comparisons, LoRA on the attention layers alone preserved medical knowledge and trained 1.8 times faster, where adapting the MLP layers too cost 6 points on medical exams.
+- status: checked
+- basis: One preprint; earlier comparisons mentioned in one sentence.
+  - [[sources/osler-medical-decision-models]], section 3, "Architecture and attention-only adaptation"
+- conditions: Development set; neither the model nor its size is stated for these comparisons. Published 2026-11.
+
+## meddecider-9b-on-patient-records
+MedDecider-9B, a LoRA training of Qwen3.5-9B that took 58 minutes on one GPU, chose among given answers in eight sets of questions on clinical records and notes with a mean balanced accuracy of 89.7%, and 85.7% on the longest, multi-document records.
+- status: checked
+- basis: The makers' own report on their own model; the comparison with the plain model is by the author of a rival.
+  - [[sources/meddecider-9b-card]], "Training", and "Clinical records" in the evaluation
+  - [[sources/osler-medical-decision-models]], table 3, column Clin.
+- conditions: Eight sets, one of them on single sentences from notes; records up to 24,000 tokens, 2 to 10 given answers; 20,000 training decisions without real hospital notes. Two of the eight sets were built by the makers in the format of their training data; without them the mean is 88.5%. The longest records (LongHealth) are fictional cases written by physicians. The untrained model was not scored; in the rival's benchmark the gain over it on clinical documents was 2.5 points (64.2% against 61.7%). A 27B version had 90.7%, and 91.3% on the longest. Published 2026-10.
+
+## manta-4b-near-27b-in-domain
+After the same training on 8.5 million medical decisions, MANTA-4B answered 87.3% of held-out questions from its training sources and MANTA-27B 87.8%; but on four medical question sets whose training part was also used, the 4B was 7.5 points behind (76.1 against 83.6), and on knowledge sets not used in training 8 points.
+- status: checked
+- basis: One preprint by the makers of the models.
+  - [[sources/manta-medical-decision-models]], abstract, tables 1 and 5, and the section on medical question sets
+- conditions: Built on Qwen3.5-4B and Qwen3.8-27B, two generations. Mostly questions about images; on text alone 85.2% and 87.7%. Given answers to choose from; at most 4,096 tokens per prompt, which can hold several questions. Training took about 600 GPU-hours for the 4B and 1,800 for the 27B on H100. Published 2026-12.
+
+## qwen3-5-9b-writes-14-times-more-than-e4b
+With thinking on, Qwen3.5-9B wrote 74.5 million tokens over a set of five general benchmarks and Gemma 4 E4B 5.2 million, for overall scores within two points of each other.
+- status: checked
+- basis: An independent tester's own measurement.
+  - [[sources/artificial-analysis-small-models]], "The 16K context limit defines the leaderboard"
+- conditions: Both in 4 bits or less, with a context of 16,000 tokens for prompt and answer together; Qwen3.5-9B hit that limit in 29% of its answers, which lowered its score. Tool use, instructions, knowledge, science and mathematics; not extraction. Qwen3.5-4B is not mentioned in the passage. Published 2026-08.
+
+## 3b-models-level-with-qwen3-5-9b-on-general-tests
+Two models of about 3B, Nanbeige4.2-3B and LFM2.5-2.6B, scored 63 on a set of five general benchmarks, where Qwen3.5-9B with thinking scored 61.
+- status: checked
+- basis: An independent tester's own measurement; the phone speed tests in the same article were run by Liquid AI, which makes LFM2.5-2.6B.
+  - [[sources/artificial-analysis-small-models]], launch results
+- conditions: All in 4 bits or less, with a context of 16,000 tokens for prompt and answer together, which Qwen3.5-9B hit in 29% of its answers; with 64,000 the 9B and LFM2.5-2.6B were level at 64 and Nanbeige4.2-3B had 65. LFM2.5-2.6B owes its place to declining to answer more often; on the other four tests alone the 9B ranks above it. Not extraction, not medical. Published 2026-08.
+
+## decision-model-4b-equals-9b-on-staging-fields
+On the staging fields of oral cancer pathology reports, a 4B model that chooses among given answers was as accurate as Qwen3.5-9B writing them, 0.951 against 0.953, while a 9B model of the same kind reached 0.769.
+- status: checked
+- basis: One preprint, reporting its own measurement.
+  - [[sources/oral-pathology-decision-models]], section 3.2 and table 3, column Staging
+- conditions: The models are Tev1 4B and Nimble 9B; no training on the task. Reports in English from one centre in India, 1,113 of them; not a course of disease. Local models quantized, each run once, Qwen3.5-9B with thinking off. The authors put Nimble's lower accuracy overall, not on staging in particular, mainly down to asking 25 questions in one request. A strong cloud model had 0.998. Published 2026-11.

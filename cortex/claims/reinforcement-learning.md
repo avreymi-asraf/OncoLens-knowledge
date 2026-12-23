@@ -130,3 +130,17 @@ GRPO with LoRA on Inkling 2 Mini stayed flat for 28 steps at learning rates of 5
 - basis: An article on X by the founder of a company that builds training tasks, reporting their own runs.
   - [[sources/iofold-rl-run-failures]], mirage 5
 - conditions: Private science environments. The 74% is a probe of one update, not a training result; a gain on new tasks (16.1% to 35.5% passed) is reported only for the much larger Inkling 2 Small. The author puts it down to noise from expert routing. Published 2026-12.
+
+## rl-and-distillation-add-3-points-in-extraction
+Reinforcement learning on extraction quality, followed by distillation from a 27B teacher, raised eight trained models, on Qwen3.5-4B and Ling-3.0-Tiny, by 3.2 points on average over joint supervised training, and left them on average 0.85 below supervised training on extraction alone.
+- status: checked
+- basis: One preprint, reporting its own runs.
+  - [[sources/lingdt-extract-paper]], section 4.4 and table 3
+- conditions: Four set-ups on each model. Joint training had first cost these models 4.1 points. On the 4B the gain was 2.3 points, ending 0.5 above extraction-only training; on Ling 4.2, ending 2.2 below. Three of the eight ended above extraction-only training. The share of reinforcement learning alone, its algorithm and its cost are not in the part stored. Macro-F1 on ten non-medical sets, on which the best model of each run was also chosen. Published 2026-12.
+
+## choice-rl-on-4b-for-42-dollars
+One person reports training Qwen3.5-4B as a judgment model, which picks among answers, with a reinforcement learning method called RLCD on 32,000 questions in 9 GPU-hours, for about 42 dollars.
+- status: checked
+- basis: A thread on X about their own run, read in machine translation.
+  - [[sources/astrohan-rlcd-post]], first and second post
+- conditions: LoRA of rank 8, 3 seeds; whether the 9 hours cover all three is not said. The post says it tied with Jev, the model it imitates, on 120 questions; no score before training is given in the two posts read. Not medical; neither code nor data were seen. Posted 2026-09.

@@ -14,9 +14,9 @@ The reader is whoever builds that method. The research questions:
 
 1. How is a small model trained to extract information from the medical records of cancer patients?
 2. How is a small model trained with reinforcement learning to navigate a patient's documents, answer questions and evaluate patient metrics?
-   The focus here: what makes reinforcement learning on a small language model work well, at low cost and in little time?
-3. How is the progression of cancer defined and measured, and how does it appear in patient records?
-4. How is cancer treatment documented in patient records, and which treatment facts matter for patient metrics?
+3. How is reinforcement learning on a small language model made to work well, cheaply and quickly?
+4. How is the progression of cancer defined and measured, and how does it appear in patient records?
+5. How is cancer treatment documented in patient records, and which treatment facts matter for patient metrics?
 
 A claim or a page earns its place when it changes a decision about what to extract, how to measure it, or how to train and evaluate the model that does it.
 

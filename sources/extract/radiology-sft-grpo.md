@@ -20,7 +20,7 @@ route: file
 
 **Versions:** The arXiv text was posted four days after the journal accepted the paper (received 2025-09-25, accepted 2026-04-17). We compared it with the text on PubMed Central (PMC13338140), and the supplement with the journal's: we found differences of typography and figure captions only, and in table 3 of the PubMed Central text a column header garbled. So neither shows what review changed. The page on nature.com answered 503 on 2026-12-24, by curl and by a fetch tool, and a search found no peer review file.
 
-**Left out:** The prompts and the scoring script, because they hold example reports; table 3, per disease; table S4, the scoring repeated with Gemini 2.0 Flash, which agrees in direction.
+**Left out:** The prompts and the scoring script, because they hold example reports; the numbers of table 3, per disease; table S4, the scoring repeated with Gemini 2.0 Flash, which agrees in direction.
 
 ## Text
  During inference, the framework generates multiple outputs for each radiology report, each comprising both diseases and corresponding reasoning. Final disease labels are determined via majority voting, thereby improving the classification robustness and reliability. To consolidate the reasoning component, the original (unfine-tuned) lightweight LLM is prompted to synthesize all generated explanations into a single, coherent rationale.
@@ -297,6 +297,6 @@ on reasoning only is fine-tuned on 200 samples.
                               Llama    0.805 [0.696, 0.903]   0.640 [0.493, 0.766]
                               Phi3     0.847 [0.747, 0.926]   0.636 [0.500, 0.753]
 
+[...]
 
-
-
+ To gain further insight into model performance, we reported per-disease accuracy on MIMIC-CXR (Table 3). Diseases with very few samples, such as Enlarged cardiomediastinum, Lung lesion, and Pleural other, were excluded from this analysis. Across nearly all diseases, the SFT+GRPO configuration consistently outperforms SFT alone in terms of micro-F1, primarily driven by its substantially higher recall, as discussed previously. One thing to note is that for certain conditions, such as pneumonia, the low label prevalence may reduce the statistical reliability of the result.

@@ -6,7 +6,7 @@ published: 2025-04-28
 captured: 2026-12-24
 location: "https://github.com/OpenPipe/ART/tree/0d5b02b7b/examples/art-e"
 version: "OpenPipe/ART@0d5b02b7b9669dc604ded7fd4a1cbf7a0166b5d7"
-read: partial (train.py, the launch script, and the defaults and loss of the ART library at the same commit)
+read: partial (train.py, the launch script, and the defaults, loss and end of the packing step of the ART library at the same commit)
 route: file
 ---
 # ART-E: training configuration, commit 0d5b02b, the day before the post
@@ -261,3 +261,26 @@ $ git show 0d5b02b7b:src/art/local/tokenize.py
             # Skip trajectories with no advantage
             if advantage == 0:
                 continue
+
+[...]
+
+$ git show 0d5b02b7b:src/art/local/pack.py
+    assistant_mask_tensor = torch.tensor(pad(assistant_mask, 0), dtype=torch.bool)
+    weights_tensor = torch.tensor(pad(weights, 0.0))
+    weights_tensor = torch.where(
+        assistant_mask_tensor, weights_tensor, torch.zeros_like(weights_tensor)
+    )
+    weights_tensor[assistant_mask_tensor] /= weights_tensor[
+        assistant_mask_tensor
+    ].mean()
+
+    return {
+        "tokens": torch.tensor(pad(token_ids, pad_token_id)),
+        "group_ids": torch.tensor(pad(group_ids, -1)),
+        "parent_ids": torch.tensor(pad(parent_ids, -1)),
+        "input_pos": torch.tensor(pad(input_pos, 0)),
+        "assistant_mask": assistant_mask_tensor,
+        "logprobs": torch.tensor(pad(logprobs, float("nan"))),
+        "advantages": torch.tensor(pad(advantages, 0.0)),
+        "weights": weights_tensor,
+    }

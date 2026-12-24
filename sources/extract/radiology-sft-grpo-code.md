@@ -20,7 +20,7 @@ route: file
 
 **What the history shows, beyond the claims:** The supervised script was last pointed at gemma-7b-it, a model the paper never mentions. The GRPO script was last pointed at a LLaMA checkpoint saved at step 500 of a supervised run whose name ends in "not_full", and wrote to a folder "experimental/length"; what either name means is not explained. A comment gives a learning rate of 1e-4 above the LoRA settings and another 1e-6. The model that merges the five explanations is at a path named Llama-3.1-8B, without "Instruct".
 
-**Left out:** The prompts, which hold example reports; the script that calls GPT-4o and the one that scores the reasoning; service credentials that the first commit exposed, which we did not use or store.
+**Left out:** The prompts, which hold example reports, except the template lines of `format_prompt3`, stored without its example; the script that calls GPT-4o and the one that scores the reasoning; service credentials that the first commit exposed, which we did not use or store.
 
 ## Text
 commit 521eae705bcf9fb73e5418a2ce4f21d1d49eaeb8
@@ -332,3 +332,46 @@ INPUT_PATH = "/prj0129/yiw4018/reasoning/final/data/train/mimic_training_2000_40
 MODEL_PATH = "/prj0129/yiw4018/reasoning/final/models/qwen-3b/sft_format_2000/checkpoint-999"
 LORA_NAME = "length2"
 LORA_PATH = "/prj0129/yiw4018/reasoning/final/models/llama/sft_result_only_format_1000_fmt2_grpo_2000_fmt3/checkpoint-5500"
+
+[...]
+
+git show 521eae7:training/reward.py
+
+def strip_and_remove_empty_lines(text):
+    if text is None:
+        return ""
+    pattern = r"(def\s|\=|code|'''|\"\"\")"
+
+    match = re.search(pattern, text)
+    
+    truncated_text = text[:match.start()] if match else text
+    
+    return "\n".join(line for line in truncated_text.splitlines() if line.strip())
+
+
+def extract_think_answer(response):
+    think_match = re.search(r"<reasoning>(.*?)</reasoning>", response, re.DOTALL)
+    answer_match = re.search(r"<answer>(.*?)</answer>", response, re.DOTALL)
+
+    think = think_match.group(1).strip() if think_match else None
+    answer = answer_match.group(1).strip() if answer_match else None
+    return answer, think
+
+[...]
+
+git show 521eae7:inference/prompts.py
+
+def format_prompt3(note):
+    return f"""You are given a clinical report. Your task is to identify any diseases mentioned in the report and format the answer as a list.
+Instructions:
+1. Only use diseases from this list:
+    ['Atelectasis', 'Cardiomegaly', 'Consolidation', 'Edema', 'Enlarged Cardiomediastinum', 'Fracture', 'Lung Lesion',
+    'Lung Opacity', 'Pleural Effusion', 'Pleural Other', 'Pneumonia', 'Pneumothorax', 'Support Devices']
+2. If there is no diease, return empty list. 
+3. First thinks about the reasoning process in the mind and then provides the answer. The reasoning should be based on phrases or evidence from the report.
+
+[...]
+
+############# Analyze the following report:
+    {note}
+"""

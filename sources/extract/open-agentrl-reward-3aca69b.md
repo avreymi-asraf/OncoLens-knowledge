@@ -125,3 +125,25 @@ Binary file 3aca69b:verl/workers/reward_manager/__pycache__/naive.cpython-311.py
 
 GET https://datasets-server.huggingface.co/first-rows?dataset=Gen-Verse/Open-AgentRL-30K&config=default&split=train (field "features")
 [{"feature_idx": 0, "name": "data_source", "type": {"dtype": "string", "_type": "Value"}}, {"feature_idx": 1, "name": "prompt", "type": {"feature": {"content": {"dtype": "string", "_type": "Value"}, "role": {"dtype": "string", "_type": "Value"}}, "_type": "List"}}, {"feature_idx": 2, "name": "ability", "type": {"dtype": "string", "_type": "Value"}}, {"feature_idx": 3, "name": "reward_model", "type": {"ground_truth": {"dtype": "string", "_type": "Value"}, "style": {"dtype": "string", "_type": "Value"}}}, {"feature_idx": 4, "name": "extra_info", "type": {"index": {"dtype": "int64", "_type": "Value"}}}]
+
+[...]
+
+$ git show 3aca69b:verl/utils/reward_score/livecodebench/code_math.py
+    elif "inputs" in test_cases:
+        try:
+            solutions = re.findall(r"```python\n(.*?)```", solution_str, re.DOTALL)
+            if len(solutions) == 0:
+                return {"score": -1.0, "acc": False, "pred": None}
+            else:
+                solution = solutions[-1]
+                try:
+                    tree = ast.parse(solution)
+                except:
+                    traceback.print_exc(10)
+                    return {"score": -1.0, "acc": False, "pred": None}
+
+[...]
+
+        except Exception as e:
+            traceback.print_exc(10)
+            return {"score": -1.0, "acc": False, "pred": solution}

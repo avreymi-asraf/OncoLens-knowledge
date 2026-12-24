@@ -6,7 +6,7 @@ published: 2026-11-24
 captured: 2026-12-24
 location: "https://github.com/cxqwindy/Open-AgentRL/commit/8f4a01f6853192fdc18da64317f76b2189c297f1"
 version: "commit 8f4a01f"
-read: partial (deployment notes, the header of the trajectory rewriter, parts of the README)
+read: partial (deployment notes with the list of tools, the header of the trajectory rewriter, parts of the README)
 route: file
 ---
 # Open-AgentRL copy: a tool-calling agent that checks a molecule against its spectrum
@@ -18,7 +18,7 @@ route: file
 
 **Limits:** Working notes, not a publication; the test set is private. The model is 32B. The new version also has about twice the examples, half of them from stronger closed models, so the gain is not of the rewriting alone. GRPO on this agent is prepared (a script and a reward with bonuses for using more kinds of tool) and no result of it is given.
 
-**Left out:** The tools, the serving instructions, the GRPO script and its reward.
+**Left out:** The code of the tools, the serving instructions, the GRPO script and its reward.
 
 ## Text
 $ git log -1 --format="%H %ad %s" 8f4a01f
@@ -85,3 +85,17 @@ $ git show 8f4a01f:recipe/nmr_matching_agent/README.md
 [...]
 
 - **M4** GRPO + 评测（超 SFT 基线 acc 0.729，提升难类）。
+
+[...]
+
+$ git show 8f4a01f:recipe/nmr_matching_agent/V5_DEPLOYMENT.md
+You have access to deterministic verification tools. Do NOT estimate atom counts, spectra, or substructures in your head -- CALL the tools, they compute exact values. Gather evidence with the tools, then decide.
+
+[...]
+
+### 4.4 Tool schemas (verbatim from `standalone_infer_matching.py::TOOL_SCHEMAS`)
+Four OpenAI-style function tools. Serving must expose all four; the model was trained assuming full 4-tool availability.
+- `count_atoms(element: "C"|"H") -> observation`
+- `spectral_match(sigma_c?: number, sigma_h?: number) -> observation`
+- `check_substructure(pattern: string) -> observation`
+- `functional_group_scan() -> observation`

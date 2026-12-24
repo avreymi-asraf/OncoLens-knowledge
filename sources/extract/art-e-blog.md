@@ -5,7 +5,7 @@ origin: "Kyle Corbitt, OpenPipe"
 published: 2025-04-29
 captured: 2026-12-24
 location: "https://openpipe.ai/blog/art-e-mail-agent"
-read: full (stored: the passages on data, environment, reward, training loop and cost)
+read: full (stored: the passages on data, environment, reward, training loop and cost, and the footnote)
 route: file
 ---
 # ART·E: How We Built an Email Research Agent That Beats o3
@@ -82,3 +82,17 @@ We ended up running 15 training jobs (most for only a few hours) while tweaking 
 For the final training run we used a learning rate of 1.2e-5 and 2 epochs. We ran the training job using [Skypilot](https://docs.skypilot.co/en/latest/) ([code](https://github.com/OpenPipe/ART/blob/art-e/examples/art-e/run_training_job.py)) on a [Runpod](https://www.runpod.io/) GPU.
 
 ART uses lots of tricks to speed up training, like running rollouts with [vLLM](https://docs.vllm.ai/en/latest/), using aggressive sample packing at training time, and building on [Unsloth](https://github.com/unslothai/unsloth)'s training optimizations. This leads to faster feedback cycles and cheaper training. With these optimizations, the job took just under a day to run and fit on a single H100 GPU. This meant the total training cost was about **$80**.
+
+[...]
+
+1.   `search_emails(keywords, sent_after, sent_before)`: finds up to 10 emails matching the given keywords with date filters applied, and returns the message IDs as well as matching snippets ([implementation](https://github.com/OpenPipe/ART/blob/art-e/examples/art-e/art_e/email_search_tools.py#L32))
+
+[...]
+
+One thing we'll cover in a moment is **how to measure performance**. For now, we can stick with a simple evaluation: if the model returned a final answer, use an LLM to check if it matches the golden one, and count the number of correct answers across our test set.
+
+[...]
+
+## Footnotes
+
+1.   I also tried Gemini 2.5 Pro, but found that GPT-4.1 did a better job here. [↩](https://openpipe.ai/blog/art-e-mail-agent#user-content-fnref-1)

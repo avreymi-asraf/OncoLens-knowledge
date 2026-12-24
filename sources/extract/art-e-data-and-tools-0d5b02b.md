@@ -6,7 +6,7 @@ published: 2025-04-28
 captured: 2026-12-24
 location: "https://github.com/OpenPipe/ART/tree/0d5b02b7b/examples/art-e/art_e"
 version: "OpenPipe/ART@0d5b02b7b9669dc604ded7fd4a1cbf7a0166b5d7"
-read: partial (question loader, generation prompt, filters of the email database, search output, limits of the agent)
+read: partial (question loader, generation prompt, filters of the email database, search output, limits of the agent, the calls that load the training and validation questions)
 route: file
 ---
 # ART-E: how the questions and the tools are built, commit 0d5b02b
@@ -140,3 +140,28 @@ $ git show 0d5b02b7b:examples/art-e/art_e/project_types.py
 class ProjectPolicyConfig(BaseModel):
     max_turns: int = 10
     max_tokens: int = 2048
+
+[...]
+
+$ git show 0d5b02b7b:examples/art-e/art_e/train.py
+    print("Loading training data...")
+    train_scenarios: List[SyntheticQuery] = load_synthetic_queries(
+        split="train", limit=model.config.training_config.training_dataset_size
+    )
+    print("Loading validation data...")
+    val_scenarios: List[SyntheticQuery] = load_synthetic_queries(
+        split="test", limit=model.config.training_config.val_set_size
+    )
+
+[...]
+
+$ git show 0d5b02b7b:examples/art-e/art_e/evaluate/benchmark.py
+async def benchmark_model(
+    model: art.Model, limit: int = 100, swallow_exceptions: bool = True
+) -> pl.DataFrame:
+    val_scenarios = load_synthetic_queries(split="test", limit=limit)
+    val_trajectories = await art.gather_trajectories(
+        (rollout(model, scenario) for scenario in val_scenarios),
+        pbar_desc=f"validation {model.name}",
+        max_exceptions=limit if swallow_exceptions else 0,
+    )

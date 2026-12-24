@@ -153,3 +153,15 @@ For our self-curated real end-to-end trajectories, we utilize Qwen3-Coder-30B-A3
 A.4 RL Dataset
 
 To investigate how diversity influences the training dynamics, we construct a diverse 30k-sample RL dataset by combining 17k DAPO-Math samples (Yu et al., 2025), 4902 math and 3586 code samples from Skywork-or1 (He et al., 2025), and 3k science problems from MegaScience (Fan et al., 2025).
+
+[...]
+
+Figure 3: The comparison and analysis between the impact of the 30k full dataset and our tailored dataset for Qwen2.5-RA-SFT on subsequent RL training. Left is the average@32 performance on AIME2025. Right is the analysis for the average reward during training.
+
+[...]
+
+Figure 6: The analysis of clipping strategy on AIME2025 benchmark. Left is the analysis for Qwen2.5-7B models. Right is the analysis for Qwen3-4B models.
+
+[...]
+
+Setup. Here we directly utilize Long-CoT LLMs like Qwen3-4B-Thinking-2507 as the starting point for RL, and utilize GRPO-TCR algorithm with the same training settings in fig. 4. We report the average@k and the average number of tool calls throughout training.

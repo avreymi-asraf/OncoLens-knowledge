@@ -20,6 +20,8 @@ route: file
 
 **Left out:** The code of the tools, the serving instructions, the GRPO script and its reward.
 
+**No claim rests on this, by decision (2026-12-24):** a 32B model without reinforcement learning, and two causes that cannot be told apart.
+
 ## Text
 $ git log -1 --format="%H %ad %s" 8f4a01f
 8f4a01f6853192fdc18da64317f76b2189c297f1 Tue Nov 24 11:53:08 2026 +0000 Track the NMR matching agent on a local prep branch.

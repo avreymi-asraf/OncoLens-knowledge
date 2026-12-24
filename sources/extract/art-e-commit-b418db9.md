@@ -20,6 +20,8 @@ route: file
 
 **Left out:** The rest of the commit, which adds native tool calls.
 
+**No claim rests on this, by decision (2026-12-24):** the wrong sign of the speed bonus has no recorded effect on a run.
+
 ## Text
 $ git show b418db9d1 -- rollout.py
 commit b418db9d1a7989fca8dd4ffe56fea1e8d1145f2e

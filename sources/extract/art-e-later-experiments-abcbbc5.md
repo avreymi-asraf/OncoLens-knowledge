@@ -20,6 +20,8 @@ route: file
 
 **Left out:** Runs that repeat the ones stored, and the training script.
 
+**No claim rests on this, by decision (2026-12-24):** it holds settings without results; the question on recipes names it.
+
 ## Text
 $ git show abcbbc51ec52:dev/art-e/all_experiments.py
 models["201"] = models["008"].model_copy(deep=True)

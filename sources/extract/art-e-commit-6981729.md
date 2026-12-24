@@ -20,6 +20,8 @@ route: file
 
 **Left out:** The agent loop and the tools.
 
+**No claim rests on this, by decision (2026-12-24):** the wrong sign of the speed bonus has no recorded effect on a run.
+
 ## Text
 $ git show 69817299a:examples/art-e/rollout.py
 commit 69817299a75231135a4751ff0710a5bc5a930a33

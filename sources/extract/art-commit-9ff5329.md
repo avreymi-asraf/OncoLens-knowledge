@@ -20,6 +20,8 @@ route: file
 
 **Left out:** The tests and the other backends.
 
+**No claim rests on this, by decision (2026-12-24):** the fault was found by an audit, with no harmed run.
+
 ## Text
 commit 9ff532901877db8a026dc8127ff5ff297ffa3ff0
 Date: Sat Oct 10 13:35:03 2026 -0600

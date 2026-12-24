@@ -11,7 +11,7 @@ The focus: reinforcement learning that works well on a small model, cheaply and 
 - Claims: [[claims/reinforcement-learning]]: how published runs were set up and what they gained.
 - Claims: [[claims/rl-rewards]]: what was paid for, what was gamed, where the code differed.
 - Claims: [[claims/rl-cost-and-stability]]: GPU-hours, memory, and what makes a run stall or collapse.
-- [[pages/rl-recipes-that-worked-on-small-models]]: the recipes in one table, what their code and history show, and what they suggest for us.
+- [[pages/rl-recipes-that-worked-on-small-models]]: the recipes in one table, what went wrong in them, and what they suggest for us.
 - [[pages/cost-of-rl-on-a-small-model]]: GPU-hours and memory of published runs on 4B to 30B models, what makes a run stall or collapse, and what the training buys over supervised training.
 
 ## Cancer progression: staging, response, course of disease

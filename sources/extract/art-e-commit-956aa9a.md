@@ -20,6 +20,8 @@ route: file
 
 **Left out:** The rest of the refactoring.
 
+**No claim rests on this, by decision (2026-12-24):** the change came after the published run and has no recorded effect.
+
 ## Text
 commit 956aa9ae31b5207bbab4fc493cd7662679571555
 Date: Sat Jun 21 23:30:54 2025 -0600

@@ -20,6 +20,8 @@ route: file
 
 **Left out:** The watchdog log, the unfinished evaluations at the paper's settings (2 to 7 problems), and AIME 2025, which stopped at 25 problems.
 
+**No claim rests on this, by decision (2026-12-24):** a run from the wrong base, whose difference is within chance.
+
 ## Text
 logs/sft_train.log
 + llamafactory-cli train --model_name_or_path /workspace/ckpt/qwen3_4b_sft_ep2_lr1e-4/checkpoint-50 --template qwen3 --output_dir /workspace/ckpt/qwen3_4b_sft_ep1.5_lr1e-4 --trust_remote_code --stage sft --do_train --finetuning_type full --dataset agentrl_sft3k --cutoff_len 20000 --max_samples 10000 --overwrite_cache --preprocessing_num_workers 4 --dataloader_num_workers 0 --logging_steps 5 --save_steps 50 --plot_loss --overwrite_output_dir --save_only_model true --report_to none --per_device_train_batch_size 1 --gradient_accumulation_steps 32 --learning_rate 1e-4 --num_train_epochs 1.5 --lr_scheduler_type cosine --warmup_ratio 0.1 --bf16 --gradient_checkpointing true --ddp_timeout 180000000 --deepspeed examples/deepspeed/ds_z3_offload_config.json

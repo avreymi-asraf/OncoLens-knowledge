@@ -93,11 +93,11 @@ The published ART-E run took just under a day on one H100 GPU and cost about 80 
 
 ## demyagent-rl-cost
 The reinforcement learning of the DemyAgent recipe on a 4B model took about 80 to 90 hours on eight 80 GB A100 GPUs for 450 steps, some 640 to 720 GPU-hours, after 5 to 6 hours of supervised fine-tuning.
-- status: draft
+- status: checked
 - basis: The first author's approximate figures in a GitHub issue; the paper gives the hardware and not the time. The multiplication into GPU-hours is ours. The stored quotations do not name the model; that these are the 4B's figures is our inference from the 450 steps, which the paper gives for Qwen3-4B.
   - [[sources/open-agentrl-issue-3]], first and second quotation
-  - [[sources/demyagent-paper]], appendix A.1, for the hardware
-  - [[sources/ohtani-grpo-tcr-quarter]], "GRPO-TCR Configuration", for the small run
+  - [[sources/demyagent-paper]], appendix A.1, for the hardware; section 4.1, "Result", for the 450 steps
+  - [[sources/ohtani-grpo-tcr-quarter]], "GRPO-TCR Configuration" and "Final Validation Results", for the small run
 - conditions: GRPO-TCR on Qwen3-4B, with a code interpreter over several turns; settings in [[claims/reinforcement-learning#demyagent-released-rl-settings]]. The code also fits on small hardware: one person reports a run on four 24 GB RTX 4090 GPUs, 366 steps of 4 problems with 8 attempts each, in about 13 hours, with no sign that it improved the model. Said on 2025-10-23; the small run is of 2026-03.
 
 ## weak-model-stalls-on-problems-too-hard-for-it
@@ -109,7 +109,7 @@ Qwen2.5-7B stopped improving on the 30,000 problems on which Qwen3-4B kept impro
 
 ## loose-clip-and-length-penalty-beat-plain-grpo-for-agents
 On a tool-using Qwen3-4B, GRPO with a looser upper clip and a penalty for overlong answers reached 70.93% on AIME 2024 and 68.13% on AIME 2025, where the authors' plain GRPO peaked at 54.7% and 40.93%.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs. The authors credit the clip and the penalty. Their appendix shows that the plain version also kept a KL penalty, and gives its response limit as 16,384 tokens where the released script of the other uses 20,480, so the two causes are not isolated.
   - [[sources/demyagent-paper]], section 4.1, "Result"; appendix A.1 for the baseline; section 4.3, "Results", and the caption of figure 6 for the other clips
   - [[sources/open-agentrl-scripts-3aca69b]], `grpo_tcr_qwen3_4b.sh`, for the settings of the better version

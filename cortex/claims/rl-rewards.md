@@ -36,7 +36,7 @@ The ART-E reward puts outcomes in ordered bands: a malformed tool call from -2, 
 
 ## art-e-wrong-answers-fell-in-training
 Under a reward that puts a wrong answer below "I don't know", ART-E's wrong answers fell from 13 to 3 of 100 questions while its right answers rose from 40 to 96; the four prompted models gave between 4 and 21 wrong answers.
-- status: draft
+- status: checked
 - basis: The company that makes the training library, reporting its own run; it credits the penalty for wrong answers and shows no run without it.
   - [[sources/art-e-blog-charts]], art-e-wrong-answer-training-progress.svg and art-e-accuracy-training-progress.svg, line #4c72b0 and the straight lines
   - [[sources/art-e-blog]], the passage on "I don't know" and the penalty
@@ -62,7 +62,7 @@ A small credit for taking more turns, meant to encourage searching, taught an ea
 
 ## ruler-matches-answer-key-reward-on-art-e
 On ART-E, a reward that only has a judge model rank the 4 attempts of each question against each other reached 94% to 95%, against 96% for the hand-written reward that uses the correct answers.
-- status: draft
+- status: checked
 - basis: The company that made the method, reporting its own runs. The step counts are ours, read from its chart of one run of each.
   - [[sources/openpipe-ruler-post]], the table by judge and the text above it; the first table, for the other tasks; the last paragraph, on convergence
   - [[sources/art-e-ruler-convergence-chart]], both lines
@@ -78,8 +78,8 @@ A reward bonus for each tool call on correct answers taught the authors' model t
 - conditions: GRPO on 4B and 7B models with a code interpreter; the model is not named in the answer. The bonus was 0.1 per call. The author calls the results of the two rewards comparable, with no numbers. Compute not reported. Said on 2025-11-06 and 2025-11-09.
 
 ## demyagent-partial-credit-only-for-code
-The released DemyAgent reward is pass or fail for mathematics (1 or -1.1), and for code it is the share of tests passed, a partial credit that the paper does not mention.
-- status: draft
+The released DemyAgent reward is pass or fail for mathematics (1 or -1.1), and for code that runs it is the share of tests passed, a partial credit that the paper does not mention.
+- status: checked
 - basis: Our reading of the code, not reported by the authors. A third party's run shows the -1.1 for wrong answers and a partial score on code.
   - [[sources/open-agentrl-reward-3aca69b]], `reward.py`, `dapo.py`, `naive.py`, `math_dapo.py` and `code_math.py` (`is_binary_reward=False`)
   - [[sources/open-agentrl-scripts-3aca69b]], `reward_manager=dapo`
@@ -90,7 +90,7 @@ The released DemyAgent reward is pass or fail for mathematics (1 or -1.1), and f
 
 ## radiology-grpo-reward-is-labels-plus-format
 The radiology recipe's GRPO reward was 0.8 times the mean of precision and recall on the disease list, plus 0.2 for an explanation that passed a format check; nothing in it judged whether the explanation was right.
-- status: draft
+- status: checked
 - basis: The paper, and the authors' code, which computes the same weights. What the format check lets through is our reading of the code, which we did not run.
   - [[sources/radiology-sft-grpo]], "Stage 2: Reinforcement learning with GRPO" and the paragraph on limitations
   - [[sources/radiology-sft-grpo-code]], training/reward.py, `pr_must_reason_reward` and `check_string`

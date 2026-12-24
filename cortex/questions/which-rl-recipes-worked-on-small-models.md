@@ -18,12 +18,12 @@ The recipes are compared in [[pages/rl-recipes-that-worked-on-small-models]]. Af
 - [[claims/reinforcement-learning#demyagent-grpo-doubles-a-tool-using-4b]]: the closest model size, a 4B agent; mathematics with a code tool, after a supervised stage.
 - [[claims/reinforcement-learning#grpo-after-sft-lifts-radiology-labels]]: the closest task, labels from clinical reports; one short report at a time, and about 4 points over supervised training.
 
-They share a model that already succeeds part of the time before reinforcement learning, a reward led by the right answer, and one or two passes over 2,000 to 30,000 examples.
+They share a model that already succeeds part of the time before reinforcement learning, a reward led by the right answer, and, by our calculation, one or two passes over 2,000 to 30,000 examples (DemyAgent's paper states 3).
 
 What remains:
 
 - No recipe yet joins an agent, clinical documents and a model of up to 12B, or combines facts across documents.
-- Whether the supervised stage is needed: no recipe compares with and without it ([[claims/reinforcement-learning#art-e-settings]], [[claims/reinforcement-learning#grpo-after-sft-lifts-radiology-labels]]).
+- Whether the supervised stage is needed: ART-E and radiology do not compare with and without it ([[claims/reinforcement-learning#art-e-settings]], [[claims/reinforcement-learning#grpo-after-sft-lifts-radiology-labels]]). The one comparison we hold is on a thinking 4B, which dropped its tool without the stage ([[claims/reinforcement-learning#thinking-model-drops-its-tools-under-rl]]).
 - How little data is enough. OpenPipe set up ART-E runs on 1 to 4,096 training questions ([[sources/art-e-later-experiments-abcbbc5]]); on 2026-12-24 we found no published result in its posts, documentation or repository, nor on the web.
 
 ## What would answer it

@@ -49,7 +49,7 @@ Reinforcement learning on extraction quality, followed by distillation from a 27
 
 ## art-e-lifts-14b-above-o3
 GRPO raised Qwen2.5-14B-Instruct from 40 to 96 correct answers on 100 questions about emails in mailboxes not seen in training, where the best prompted model, o3, got 90.
-- status: draft
+- status: checked
 - basis: The company that makes the training library, reporting its own run. That 96 is the peak is our comparison of two of its charts, not pointed out by it.
   - [[sources/art-e-blog-charts]], accuracy-comparison and accuracy-training-progress
   - [[sources/art-e-blog]], "Monitoring Training" and "Define the Environment"
@@ -61,18 +61,18 @@ GRPO raised Qwen2.5-14B-Instruct from 40 to 96 correct answers on 100 questions 
 
 ## art-e-settings
 The published ART-E run trained a LoRA of rank 8 on a 4-bit Qwen2.5-14B-Instruct with GRPO, at a learning rate of 1.2e-5 and 4 attempts on each of 12 questions per step, over about 4,000 questions, with no supervised stage before.
-- status: draft
+- status: checked
 - basis: The authors' post, their configuration at the commit before it, and the configuration file of the released model. The 4,000 is from the configuration, the LoRA from the model's file. That there was no supervised stage is our reading: neither the post nor the code has one.
   - [[sources/art-e-blog]], the numbered training loop and "Costs"
   - [[sources/art-e-training-config-0d5b02b]], agent_002, agent_005 and agent_008, the training loop, and src/art/dev/model.py
   - [[sources/art-e-008-adapter-config]], "r", "lora_alpha", "base_model_name_or_path"
   - [[sources/art-e-blog-charts]], art-e-accuracy-training-progress, for step 505
   - [[sources/art-e-data-and-tools-0d5b02b]], local_email_db.py, email_search_tools.py and project_types.py, for the limits of the environment
-- conditions: One H100. The best score came at step 505, by our arithmetic about 1.5 passes over the questions and 24,000 attempts. The agent's context was kept short: at most 10 turns of 2,048 tokens, a search returns at most 10 short snippets, and emails above 5,000 characters are left out. No comparison is reported with a supervised start, another rank, full training or longer context. 2025-04.
+- conditions: One H100. The best score came at step 505, by our arithmetic about 1.5 passes over the questions and 24,000 attempts. The agent's context was kept short: at most 10 turns, a generation limit of 2,048 tokens, a search returns at most 10 short snippets, and emails above 5,000 characters are left out. No comparison is reported with a supervised start, another rank, full training or longer context. 2025-04.
 
 ## art-e-questions-are-synthetic
 The ART-E training questions were written by GPT-4.1, which was given 20 emails at a time and asked for questions, answers and the emails that hold them.
-- status: draft
+- status: checked
 - basis: The authors' post, and the generation script, which agrees on the model and the batches of 20.
   - [[sources/art-e-blog]], first passage, and footnote 1
   - [[sources/art-e-data-and-tools-0d5b02b]], generate_synthetic_question_data.py
@@ -123,7 +123,7 @@ Trained with GRPO directly, Qwen3-4B-Thinking-2507 hardly called its tool from t
 
 ## grpo-after-sft-lifts-radiology-labels
 GRPO on the same 2,000 chest X-ray reports already used for supervised fine-tuning raised micro-F1 on disease labels in eight of nine comparisons, by about 4 points on average, with the largest gain for Qwen2.5-3B on MIMIC-CXR (0.644 to 0.729).
-- status: draft
+- status: checked
 - basis: One peer-reviewed paper, reporting its own runs. The average is our calculation from its table; the remark on the prompt is our reading, not the authors'.
   - [[sources/radiology-sft-grpo]], table S2, "Micro F1", and "Main Text", paragraph on figure 2; "Stage 1" and "Stage 2" for the two prompts; "Experiment settings" for the configurations
 - conditions: Qwen2.5-3B, Phi-3-mini and LLaMA 3.1-8B, each on MIMIC-CXR (100 reports), NIH-CXR (50) and MIDRC (50), annotated by radiologists; 13 findings, reports in English; majority vote of five answers at every stage. The gains run from -0.9 to 8.5 points, and the 95% intervals of the two stages overlap in eight of the nine. GRPO trained on the prompt used at inference, which holds a worked example, and the supervised stage on one without it, so part of the gain may come from the prompt. GRPO without a supervised stage was not tried. The number of patients, GPU-hours and seeds are not reported. Published 2026-04.
@@ -146,7 +146,7 @@ On MIMIC-CXR, single answers of LLaMA 3.1-8B were no better after GRPO than afte
 
 ## radiology-grpo-eight-attempts-one-report-per-step
 The published GRPO script of the radiology recipe samples 8 attempts of at most 256 tokens per report, 4 per GPU, which on the two GPUs the paper names comes to one report per step and about 2,000 steps for one pass over its 2,000 reports.
-- status: draft
+- status: checked
 - basis: The attempts and lengths are in the authors' script; the paper gives neither. The report per step and the number of steps are our calculation from the way the TRL library builds its batches, assuming its version 0.16.0.
   - [[sources/radiology-sft-grpo-code]], training/grpo.py, `GRPOConfig` and `LoraConfig`
   - [[sources/radiology-sft-grpo]], "Implementation details", for the GPUs, the learning rate, the one epoch and LoRA
@@ -155,8 +155,8 @@ The published GRPO script of the radiology recipe samples 8 attempts of at most 
 
 ## label-only-sft-erased-llama-explanations
 After supervised fine-tuning on answers whose explanation field was left empty, LLaMA 3.1-8B gave no explanations at all (reasoning recall 0.000 on three sets), while Qwen2.5-3B and Phi-3-mini kept theirs; GRPO brought LLaMA's back to between 0.567 and 0.798.
-- status: draft
-- basis: One paper, reporting its own runs, scored by GPT-4o. That the empty field taught the silence is our reading; the authors call it catastrophic forgetting. For the two smaller models we follow the table against the text, which speaks of losses in them too.
+- status: checked
+- basis: One paper, reporting its own runs, scored by GPT-4o. That the empty field taught the silence is our reading; the authors call it catastrophic forgetting. The authors also speak of losses in the two smaller models: there it was not this measure that fell but the other one, the share of predicted diseases that the explanation covers, in three of the six comparisons.
   - [[sources/radiology-sft-grpo]], table S3, "Reasoning recall", Llama, Qwen-3B and Phi3; "Stage 1: Supervised Fine-Tuning (SFT) on disease labels"; "Main Text", paragraph on figure 3
 - conditions: Reasoning recall is the share of the true diseases that the explanation mentions, not whether it is faithful; in the two smaller models it rose in all six comparisons with the untrained model. Chest X-ray reports in English, sets of 100, 50 and 50. The GRPO prompt held a worked example of an explanation and the supervised prompt did not. Compute time and cost not reported. Published 2026-04.
 

@@ -1,6 +1,6 @@
 ---
 type: question
-status: open
+status: narrowed
 created: 2026-12-24
 asked_by: the user
 description: existing recipes that succeeded, GRPO, reinforcement learning, small model, small data, agent that opens documents one at a time; what they share and what we can infer
@@ -12,7 +12,19 @@ Asked by the owner on 2026-12-24: there are many ways to train well on a small d
 Our setting, for judging how close a recipe is: about 5,000 patients; an agent that opens a patient's documents one at a time; at first it outputs a small set of tags; a model of up to 12B, or a mixture of experts of up to about 30B.
 
 ## What we have
-Nothing collected as recipes yet. [[pages/cost-of-rl-on-a-small-model]] holds what published runs cost and how they failed.
+The recipes are compared in [[pages/rl-recipes-that-worked-on-small-models]]. After round 1 there are three studied with their code and history, each close to us in one way only:
+
+- [[claims/reinforcement-learning#art-e-lifts-14b-above-o3]] (draft): the closest form, an agent that opens emails one at a time; a 14B, about 80 dollars, no supervised stage. Each answer sits in one email.
+- [[claims/reinforcement-learning#demyagent-grpo-doubles-a-tool-using-4b]]: the closest model size, a 4B agent; mathematics with a code tool, after a supervised stage.
+- [[claims/reinforcement-learning#grpo-after-sft-lifts-radiology-labels]]: the closest task, labels from clinical reports; one short report at a time, and about 4 points over supervised training.
+
+They share a model that already succeeds part of the time before reinforcement learning, a reward led by the right answer, and one or two passes over 2,000 to 30,000 examples.
+
+What remains:
+
+- No recipe yet joins an agent, clinical documents and a model of up to 12B, or combines facts across documents.
+- Whether the supervised stage is needed: no recipe compares with and without it ([[claims/reinforcement-learning#art-e-had-no-supervised-stage]], [[claims/reinforcement-learning#radiology-grpo-recipe-has-no-rl-only-arm]]).
+- How little data is enough ([[claims/reinforcement-learning#art-e-data-size-runs-have-no-published-result]]).
 
 ## What would answer it
 For each recipe, the same facts: the model and its size, the amount of training data, whether supervised training came before the reinforcement learning, how the reward is built, the algorithm, the attempts per example, LoRA or all parameters, the compute, and the gain measured against what. Beside the paper, what its code, its history, its issues and its logs show that the paper does not say: what was tried and dropped, and what was changed after it failed. Then, across recipes, what repeats in those that are close to our setting.

@@ -20,5 +20,6 @@ Nothing yet.
 ## Open questions
 - [[questions/which-small-base-wins-after-training]]: narrowed to a shortlist; needs a trial on the task itself.
 - [[questions/how-small-models-read-hebrew-records]]: no clinical evidence found.
+- [[questions/which-rl-recipes-worked-on-small-models]]: open; worked in rounds, round 1 on 2026-12-24.
 
 The research questions the cortex serves are in [[profile]].

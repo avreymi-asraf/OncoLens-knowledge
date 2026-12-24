@@ -153,6 +153,7 @@ GRPO raised Qwen2.5-14B-Instruct from 40 to 96 correct answers on 100 questions 
   - [[sources/art-e-blog]], "Monitoring Training" and "Define the Environment"
   - [[sources/art-e-data-and-tools-0d5b02b]], train.py and benchmark.py, `split="test"`, for the validation questions coming from the test set
   - [[sources/art-e-reward-0d5b02b]], `determine_if_answer_is_correct`
+  - [[sources/art-e-training-config-0d5b02b]], `base_model="Qwen/Qwen2.5-14B-Instruct"`, for the exact model
 - conditions: ART-E, an agent that searches and opens emails one at a time, up to 10 turns. Enron emails, synthetic questions, mailboxes not seen in training. Correctness judged by a language model. The 100 questions also served to follow the training, and no further test set is reported. Cost in a claim of its own. Published 2025-04.
 
 ## art-e-settings
@@ -386,7 +387,7 @@ Trained with GRPO directly, Qwen3-4B-Thinking-2507 hardly called its tool from t
 - status: draft
 - basis: One preprint, reporting its own runs, shown in figures with no numbers in the text.
   - [[sources/demyagent-paper]], section 5.2, "Setup" and "Result", and section 5.3, "Result"
-- conditions: GRPO-TCR with a code interpreter, on reasoning problems a model can also solve without the tool; the authors say that such models could actively use tools, such as search engines, on tasks that need knowledge they lack, and report no test of it here. Compute not reported. Published 2025-10.
+- conditions: GRPO-TCR with a code interpreter, on reasoning problems a model can also solve without the tool; the authors say that such models could actively use tools, such as search engines, on tasks that need knowledge they lack, and report no test of it here. Run on 8 Tesla A100 80GB GPUs (appendix A.1); wall-clock time and cost not reported. Published 2025-10.
 
 ## agentic-grpo-on-4b-runs-on-four-4090
 GRPO on a tool-using Qwen3-4B ran on four 24 GB RTX 4090 GPUs in about 13 hours, some 52 GPU-hours, for 3 passes over 490 problems; the report does not show that it improved the model.
@@ -403,7 +404,7 @@ Repeating DemyAgent's supervised stage from the wrong base, Qwen3-4B, one person
 - conditions: The authors' 3,000 trajectories, all parameters, learning rate 1e-4, about 2 epochs; the last 1.5 took 6.2 hours on one GPU. Average of 4 attempts with at most 6 turns and 4,096 tokens in total, where the paper allowed 16,384 or more; on 10 of the 30 problems no attempt reached an answer after training, on 19 before. Supervised fine-tuning only, no reinforcement learning. The difference is 5 attempts of 120, within what chance could give. Logs of 2026-08.
 
 ## reasoning-that-cites-tool-results-can-be-trained
-After the fine-tuning trajectories were rewritten so that every atom count and similarity value in the reasoning came from an earlier tool result, and the set was about doubled, half of it from stronger closed models, the share of trajectories that cite actual tool return values by number rose from 20.55% to 96.75% and accuracy on a yes-or-no task from 78.3% to 84.1%.
+After the earlier fine-tuning trajectories were rewritten so that every atom count and similarity value in the reasoning came from an earlier tool result, and about as many again, distilled from stronger closed models, were added, the share of trajectories that cite actual tool return values by number rose from 20.55% to 96.75% and accuracy on a yes-or-no task from 78.3% to 84.1%.
 - status: draft
 - basis: One project's working notes on its own runs, in public code; the test set is private. The training set also grew from about 2,100 to 4,100 examples, half of them from stronger closed models, so neither gain can be put down to the rewriting alone.
   - [[sources/nmr-matching-agent-8f4a01f]], "What v5 is", the table of metrics, "Training data provenance", section 4.4 for the four tools, and the header of `cot_to_trajectory_v5.py`; README.md, section M3 (2,092 rows), for the "about 2,100"
@@ -495,7 +496,7 @@ The same label-only fine-tuning did not lower reasoning recall in Qwen2.5-3B or 
 
 ## radiology-grpo-ran-past-the-reported-epoch
 The first released code of the radiology recipe points to a GRPO run on LLaMA 3.1-8B that went beyond the one epoch the paper reports: it names a checkpoint at step 5,500, where one pass over 2,000 reports takes about 2,000 steps by our calculation.
-- status: draft
+- status: checked
 - basis: Our reading of the authors' scripts, not reported by them. The steps per pass are our calculation, as in [[claims/reinforcement-learning#radiology-grpo-eight-attempts-one-report-per-step]].
   - [[sources/radiology-sft-grpo-code]], commit 9eddade, inference/merge_reasoning_model.py and inference/inference.py, `LORA_PATH`; training/grpo.py, `GRPOConfig`, which sets no number of epochs
   - [[sources/radiology-sft-grpo]], "Implementation details", for the one epoch
@@ -511,8 +512,8 @@ After the same supervised stage, more supervised training on 200 reports with ex
 - conditions: Qwen2.5-3B, Phi-3-mini, LLaMA 3.1-8B; sets of 100, 50 and 50 chest X-ray reports in English. GRPO won on all three models on MIMIC-CXR, the source of the training reports; the four losses are on NIH-CXR and MIDRC. One of the four, Phi-3 on MIDRC, is reversed in the paper's figure 4. Compute time and cost of neither are reported. Published 2026-04.
 
 ## sft-on-7b-beat-sft-and-grpo-on-3b
-Qwen2.5-7B with supervised fine-tuning alone scored above Qwen2.5-3B with supervised fine-tuning and GRPO on all three sets of chest X-ray reports (micro-F1 0.749, 0.830 and 0.938 against 0.729, 0.824 and 0.661).
+Qwen-7B (the paper does not state its version) with supervised fine-tuning alone scored above Qwen2.5-3B with supervised fine-tuning and GRPO on all three sets of chest X-ray reports (micro-F1 0.749, 0.830 and 0.938 against 0.729, 0.824 and 0.661).
 - status: draft
 - basis: One paper's own numbers, put side by side by us; the authors compare the two sizes only after GRPO.
-  - [[sources/radiology-sft-grpo]], table S2, "Micro F1", Qwen-3B and Qwen-7B; "Implementation details"
+  - [[sources/radiology-sft-grpo]], table S2, "Micro F1", Qwen-3B and Qwen-7B; "Implementation details"; "Inference with majority voting" for the five-answer vote; the paragraph "To assess the impact of model scale" for the authors' own comparison
 - conditions: MIMIC-CXR (100 reports), NIH-CXR (50), MIDRC (50), in English. All scores are majority votes of five answers. The first two differences are far inside the 95% intervals. GRPO added 3.9, 1.1 and -0.3 points to the 7B. The 7B's supervised stage was on all parameters on one A100; how its GRPO stage was run (LoRA or all parameters, GPUs) is not reported, nor the compute time and cost. Published 2026-04.

@@ -146,7 +146,7 @@ One person reports training Qwen3.5-4B as a judgment model, which picks among an
 - conditions: LoRA of rank 8, 3 seeds; whether the 9 hours cover all three is not said. The post says it tied with Jev, the model it imitates, on 120 questions; no score before training is given in the two posts read. Not medical; neither code nor data were seen. Posted 2026-09.
 
 ## art-e-lifts-14b-above-o3
-GRPO raised Qwen2.5-14B-Instruct from 40 to 96 correct answers on 100 questions about a mailbox, where the best prompted model, o3, got 90.
+GRPO raised Qwen2.5-14B-Instruct from 40 to 96 correct answers on 100 questions about emails in mailboxes not seen in training, where the best prompted model, o3, got 90.
 - status: draft
 - basis: The company that makes the training library, reporting its own run.
   - [[sources/art-e-blog-charts]], accuracy-comparison and accuracy-training-progress
@@ -157,7 +157,7 @@ GRPO raised Qwen2.5-14B-Instruct from 40 to 96 correct answers on 100 questions 
 
 ## art-e-settings
 The published ART-E run used GRPO at a learning rate of 1.2e-5, with 4 attempts on each of 12 questions per step, over about 4,000 training questions.
-- status: draft
+- status: checked
 - basis: The authors' post, and their configuration at the commit before it, which agrees except on the epochs. The 4,000 is from the configuration only.
   - [[sources/art-e-blog]], the numbered training loop and "Costs"
   - [[sources/art-e-training-config-0d5b02b]], agent_002, agent_005 and agent_008
@@ -176,7 +176,7 @@ The published ART-E run took just under a day on one H100 GPU and cost about 80 
 
 ## art-e-had-no-supervised-stage
 ART-E went straight from the released instruct model to reinforcement learning, with no supervised training on example runs first.
-- status: draft
+- status: checked
 - basis: Our reading of the code and the post, not a statement of the authors: neither has a supervised step, and the run starts from the released model.
   - [[sources/art-e-training-config-0d5b02b]], agent_002 and the training loop
   - [[sources/art-e-blog]], the numbered training loop
@@ -193,7 +193,7 @@ The released ART-E model is a LoRA adapter of rank 8 on a 4-bit version of Qwen2
 
 ## art-e-questions-are-synthetic
 The ART-E training questions were written by GPT-4.1, which was given 20 emails at a time and asked for questions, answers and the emails that hold them.
-- status: draft
+- status: checked
 - basis: The authors' post; the generation script agrees on GPT-4.1 and batches of 20, but at this commit asks for 20 train and 20 test inboxes of 400 emails each. In a later talk the author names Gemini 2.5 Pro as the writer; we follow the post and the script.
   - [[sources/art-e-blog]], first passage, and footnote 1
   - [[sources/art-e-data-and-tools-0d5b02b]], generate_synthetic_question_data.py
@@ -202,14 +202,14 @@ The ART-E training questions were written by GPT-4.1, which was given 20 emails 
 
 ## art-e-asks-only-single-email-questions
 ART-E was trained and tested only on questions whose answer sits in one email, so it does not show that the recipe works when facts must be combined across documents.
-- status: draft
+- status: checked
 - basis: Our reading of the code, not mentioned by the authors: the loader by default drops every question that names more than one source email, and the calls that load the training and the validation questions leave that default in place.
   - [[sources/art-e-data-and-tools-0d5b02b]], query_iterators.py, `max_messages`; the calls in train.py and benchmark.py
 - conditions: Qwen2.5-14B with GRPO, one day on one H100. The question generator could name several emails. 2025-04.
 
 ## art-e-keeps-context-short
 The ART-E environment keeps the agent's context short: emails above 5,000 characters are left out of the database, and a search returns at most 10 snippets of about 15 tokens.
-- status: draft
+- status: checked
 - basis: Our reading of the code; the authors' post mentions only the limit of 10 results.
   - [[sources/art-e-data-and-tools-0d5b02b]], local_email_db.py, email_search_tools.py and project_types.py
   - [[sources/art-e-blog]], the description of `search_emails`
@@ -225,7 +225,7 @@ The ART-E reward puts outcomes in ordered bands: a malformed tool call from -2, 
 
 ## art-e-partial-credit-did-not-speed-training
 In ART-E, partial credit for finding, opening or citing the right email basically did not speed up training.
-- status: draft
+- status: checked
 - basis: The company's own report, in words only: no curve or number is given.
   - [[sources/art-e-blog]], the passage on partial credit
   - [[sources/art-e-blog-charts]], art-e-accuracy-training-progress, step 0
@@ -242,7 +242,7 @@ A small credit for taking more turns, meant to encourage searching, taught an ea
 
 ## art-e-speed-bonus-had-the-wrong-sign
 For the first week of ART-E's development, the bonus described in the code as credit for being faster in fact paid more for taking more turns.
-- status: draft
+- status: checked
 - basis: Our reading of the history of the code, not reported by the authors: the first version of the reward has the formula that pays for more turns, and a commit a week later turns it around and keeps the comment's meaning.
   - [[sources/art-e-commit-6981729]], reward_and_metrics, the last credit of a correct answer
   - [[sources/art-e-commit-b418db9]], the change to the reward
@@ -281,7 +281,7 @@ OpenPipe set up ART-E runs on 1, 4, 16, 64, 256, 1,024 and 4,096 training questi
 
 ## art-e-refactor-punished-honest-refusals
 A refactoring of ART-E two months after its publication made the hand-written reward score "I don't know" as a wrong answer, 1 point lower than before, and the message of the commit does not mention it.
-- status: draft
+- status: checked
 - basis: Our reading of the code, not reported by the authors: every final answer is marked as attempted, and the reward tests "attempted and not correct" before "I don't know".
   - [[sources/art-e-commit-956aa9a]], the commit message, the change to the final answer, and calculate_reward at that commit, the order of the tests
   - [[sources/art-e-reward-0d5b02b]], calculate_reward and the handling of the final answer, for the score before
@@ -289,14 +289,14 @@ A refactoring of ART-E two months after its publication made the hand-written re
 
 ## equal-rewards-could-still-move-the-model
 Before a fix of 2026-10-10, the ART library could make a full-size GRPO update from a batch in which the attempts at each question all scored the same, out of rounding error alone.
-- status: draft
+- status: checked
 - basis: Our reading of the correction in the code: it skips groups of equal reward, whose tiny remainder was otherwise divided by the mean size of the advantages in the batch.
   - [[sources/art-commit-9ff5329]], tokenize.py and pack.py
   - [[sources/art-e-training-config-0d5b02b]], pack.py and tokenize.py of 2025-04, for the earlier version
 - conditions: Only when nearly all groups in a batch are ties; in a mixed batch the remainder is negligible. Found by an audit, with no harmed run, model or compute named. Since when is not established; by our reading the version of 2025-04, of the days of the published ART-E, divided only the weights by their mean and not the advantages.
 ## demyagent-grpo-doubles-a-tool-using-4b
 In 450 steps of GRPO-TCR, a GRPO variant, a tool-using Qwen3-4B that had first been fine-tuned on 3,000 recorded trajectories rose from 33.23% to 70.93% on AIME 2024 and from 29.79% to 68.13% on AIME 2025.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own run. The text of its section 4.1 names the two starting scores in the reverse order; table 1 shows which belongs to which year.
   - [[sources/demyagent-paper]], section 4.1, "Result", and table 1, column "w/ real trajectory"
   - [[sources/open-agentrl-scripts-3aca69b]], `val_files` and `test_freq=10`, for the evaluation on AIME during training
@@ -311,7 +311,7 @@ Against its own base model answering without tools, the released DemyAgent-4B ga
 
 ## demyagent-rl-cost
 The reinforcement learning of the DemyAgent recipe on a 4B model took about 80 to 90 hours on eight 80 GB A100 GPUs for 450 steps, some 640 to 720 GPU-hours, after 5 to 6 hours of supervised fine-tuning.
-- status: draft
+- status: checked
 - basis: The first author's approximate figures in a GitHub issue; the paper gives the hardware and not the time. The multiplication into GPU-hours is ours. The stored quotations do not name the model; that these are the 4B's figures is our inference from the 450 steps, which the paper gives for Qwen3-4B.
   - [[sources/open-agentrl-issue-3]], first and second quotation
   - [[sources/demyagent-paper]], appendix A.1, for the hardware
@@ -326,7 +326,7 @@ The released script of the DemyAgent recipe trains all parameters of the 4B mode
 
 ## tool-bonus-on-correct-answers-was-gamed
 A reward bonus for each tool call on correct answers taught the authors' model to keep calling tools to verify answers it already had right, and the authors replaced it with a fixed reward in the released code.
-- status: draft
+- status: checked
 - basis: The first author's explanation in a GitHub issue. The paper describes the bonus and does not report this; the released code confirms that a correct answer earns no bonus.
   - [[sources/open-agentrl-issue-6]], second to fourth quotation
   - [[sources/demyagent-paper]], equation 8, for the bonus as published
@@ -345,7 +345,7 @@ In the released DemyAgent code the partial reward for using tools in a failed at
 
 ## demyagent-partial-credit-only-for-code
 The released DemyAgent reward is pass or fail for mathematics (1 or -1.1), and for code it is the share of tests passed, a partial credit that the paper does not mention.
-- status: draft
+- status: checked
 - basis: Our reading of the code, not reported by the authors. A third party's run shows such a partial score on code, 0.4375 with the answer counted as wrong.
   - [[sources/open-agentrl-reward-3aca69b]], `reward.py`, `math_dapo.py` and `code_math.py` (`is_binary_reward=False`; the returns of `"score": -1.0` for code that is missing, cannot be parsed or fails to run)
   - [[sources/ohtani-grpo-tcr-quarter]], "Final Validation Results", row `taco_code`
@@ -361,14 +361,14 @@ Fine-tuned on trajectories that a stronger model really produced with the tool, 
 
 ## weak-model-stalls-on-problems-too-hard-for-it
 Qwen2.5-7B stopped improving on the 30,000 problems on which Qwen3-4B kept improving, its average reward staying around zero, until problems it always or never solved in 8 trial attempts were dropped and the mix of difficulty was matched to the 4B's.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs. The effect is shown in a figure, with no numbers in the text.
   - [[sources/demyagent-paper]], section 3.3, and the caption of figure 3 for AIME 2025
 - conditions: GRPO-TCR with the same settings, after supervised fine-tuning, with a code interpreter; measured on AIME 2025. The size of the filtered set and the compute are not reported. Published 2025-10.
 
 ## loose-clip-and-length-penalty-beat-plain-grpo-for-agents
 On a tool-using Qwen3-4B, GRPO with a looser upper clip and a penalty for overlong answers reached 70.93% on AIME 2024 and 68.13% on AIME 2025, where the authors' plain GRPO peaked at 54.7% and 40.93%.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs. The authors credit the clip and the penalty. Their appendix shows that the plain version also kept a KL penalty, and gives its response limit as 16,384 tokens where the released script of the other uses 20,480, so the two causes are not isolated.
   - [[sources/demyagent-paper]], section 4.1, "Result"; appendix A.1 for the baseline
   - [[sources/open-agentrl-scripts-3aca69b]], `grpo_tcr_qwen3_4b.sh`, for the settings of the better version
@@ -376,7 +376,7 @@ On a tool-using Qwen3-4B, GRPO with a looser upper clip and a penalty for overlo
 
 ## upper-clip-has-an-optimum-for-small-agents
 Raising the upper clip of GRPO from 0.28 to 0.315 reached the same score in 60 steps instead of 100, while 0.35 left Qwen3-4B learning worse than 0.28 after a faster start.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs; the curves are in a figure and only the step counts are in the text, which does not name the model of the 60-against-100 comparison.
   - [[sources/demyagent-paper]], section 4.3, "Results", and the caption of figure 6 for AIME 2025
 - conditions: GRPO-TCR on Qwen2.5-7B and Qwen3-4B after supervised fine-tuning, on AIME 2025 with a code interpreter. The released DemyAgent-4B used 0.315. Compute not reported. Published 2025-10.
@@ -386,7 +386,7 @@ Trained with GRPO directly, Qwen3-4B-Thinking-2507 hardly called its tool from t
 - status: draft
 - basis: One preprint, reporting its own runs, shown in figures with no numbers in the text.
   - [[sources/demyagent-paper]], section 5.2, "Setup" and "Result", and section 5.3, "Result"
-- conditions: GRPO-TCR with a code interpreter, on reasoning problems a model can also solve without the tool; the authors say that such models do use tools when the knowledge lies outside them, as with search engines, and did not test it here. Compute not reported. Published 2025-10.
+- conditions: GRPO-TCR with a code interpreter, on reasoning problems a model can also solve without the tool; the authors say that such models could actively use tools, such as search engines, on tasks that need knowledge they lack, and report no test of it here. Compute not reported. Published 2025-10.
 
 ## agentic-grpo-on-4b-runs-on-four-4090
 GRPO on a tool-using Qwen3-4B ran on four 24 GB RTX 4090 GPUs in about 13 hours, some 52 GPU-hours, for 3 passes over 490 problems; the report does not show that it improved the model.
@@ -403,9 +403,9 @@ Repeating DemyAgent's supervised stage from the wrong base, Qwen3-4B, one person
 - conditions: The authors' 3,000 trajectories, all parameters, learning rate 1e-4, about 2 epochs; the last 1.5 took 6.2 hours on one GPU. Average of 4 attempts with at most 6 turns and 4,096 tokens in total, where the paper allowed 16,384 or more; on 10 of the 30 problems no attempt reached an answer after training, on 19 before. Supervised fine-tuning only, no reinforcement learning. The difference is 5 attempts of 120, within what chance could give. Logs of 2026-08.
 
 ## reasoning-that-cites-tool-results-can-be-trained
-Rewriting the fine-tuning trajectories so that every atom count and similarity value in the reasoning came from an earlier tool result raised the share of trajectories that cite actual tool return values by number from 20.55% to 96.75%, and accuracy on a yes-or-no task rose from 78.3% to 84.1%.
+After the fine-tuning trajectories were rewritten so that every atom count and similarity value in the reasoning came from an earlier tool result, and the set was about doubled, half of it from stronger closed models, the share of trajectories that cite actual tool return values by number rose from 20.55% to 96.75% and accuracy on a yes-or-no task from 78.3% to 84.1%.
 - status: draft
-- basis: One project's working notes on its own runs, in public code; the test set is private. The training set also grew from about 2,100 to 4,100 examples, half of them from stronger closed models, so the gain in accuracy cannot be put down to the rewriting alone.
+- basis: One project's working notes on its own runs, in public code; the test set is private. The training set also grew from about 2,100 to 4,100 examples, half of them from stronger closed models, so neither gain can be put down to the rewriting alone.
   - [[sources/nmr-matching-agent-8f4a01f]], "What v5 is", the table of metrics, "Training data provenance", section 4.4 for the four tools, and the header of `cot_to_trajectory_v5.py`; README.md, section M3 (2,092 rows), for the "about 2,100"
 - conditions: Qwen3-32B, supervised fine-tuning of all parameters and no reinforcement learning; checking a molecule against its spectrum with four deterministic tools, 2,000 test cases. Without tools the accuracy was 72.9%. Compute not reported. Notes of 2026-11.
 ## grpo-after-sft-lifts-radiology-labels
@@ -417,7 +417,7 @@ GRPO on the same 2,000 chest X-ray reports already used for supervised fine-tuni
 
 ## radiology-grpo-gain-is-recall
 In the same runs GRPO raised recall in all nine comparisons and lowered precision in six of them.
-- status: draft
+- status: checked
 - basis: Our count from the paper's table; for per-disease results on MIMIC-CXR, the authors say that the micro-F1 gain across nearly all diseases is primarily driven by higher recall.
   - [[sources/radiology-sft-grpo]], table S2, "Micro precision" and "Micro recall"
   - [[sources/radiology-sft-grpo]], "Main Text", the paragraph on per-disease accuracy (table 3)
@@ -425,7 +425,7 @@ In the same runs GRPO raised recall in all nine comparisons and lowered precisio
 
 ## grpo-gain-on-llama-needed-voting
 On MIMIC-CXR, single answers of LLaMA 3.1-8B were no better after GRPO than after supervised fine-tuning (mean micro-F1 0.740 against 0.752); its reported gain (0.783 to 0.826) appears only after a majority vote of five answers.
-- status: draft
+- status: checked
 - basis: One paper's own numbers, put side by side by us; the authors do not remark on it. They say that answers become more diverse after GRPO and that voting uses this, without a measurement in the part we read.
   - [[sources/radiology-sft-grpo]], table S1, column "Average", F1
   - [[sources/radiology-sft-grpo]], table S2, "Micro F1", MIMIC, Llama
@@ -440,7 +440,7 @@ The radiology recipe never tested GRPO without supervised fine-tuning before it,
 
 ## radiology-grpo-reward-is-labels-plus-format
 The radiology recipe's GRPO reward was 0.8 times the mean of precision and recall on the disease list, plus 0.2 for an explanation that passed a format check; nothing in it judged whether the explanation was right.
-- status: draft
+- status: checked
 - basis: The paper, and the authors' code, which computes the same weights.
   - [[sources/radiology-sft-grpo]], "Stage 2: Reinforcement learning with GRPO" and the paragraph on limitations
   - [[sources/radiology-sft-grpo-code]], training/reward.py, `pr_must_reason_reward`
@@ -448,7 +448,7 @@ The radiology recipe's GRPO reward was 0.8 times the mean of precision and recal
 
 ## radiology-reward-check-weaker-than-stated
 The paper says an explanation that only repeats the disease list earns no format reward, but the published code withholds it only when the explanation is empty, contains a square bracket or has at most two words.
-- status: draft
+- status: checked
 - basis: Our reading of the code, not a report by the authors; we did not run it. The function means to split the text at commas and full stops, but Python's `split` takes the pattern literally, so the text is never split.
   - [[sources/radiology-sft-grpo]], "Stage 2: Reinforcement learning with GRPO", formatting correctness
   - [[sources/radiology-sft-grpo-code]], training/reward.py, `check_string`; `extract_think_answer` and `strip_and_remove_empty_lines` for the cut before it
@@ -456,7 +456,7 @@ The paper says an explanation that only repeats the disease list earns no format
 
 ## radiology-reward-had-a-length-variant
 The code of the radiology recipe still holds an unused reward that gave half its weight to an explanation of at least 100 characters, which suggests that the authors tried paying for length at some point.
-- status: draft
+- status: checked
 - basis: Our inference from dead code below the function's return, and from a run folder named "length" in the first commit. The authors do not report such a trial, its order or its result.
   - [[sources/radiology-sft-grpo-code]], training/reward.py, the block after the first `return rewards`; commit 31a6cbd, training/grpo.py, the removed `OUTPUT_DIR`
   - [[sources/radiology-sft-grpo]], the paragraph on limitations, for what the paper leaves to explore
@@ -500,12 +500,12 @@ The first released code of the radiology recipe points to a GRPO run on LLaMA 3.
   - [[sources/radiology-sft-grpo-code]], commit 9eddade, inference/merge_reasoning_model.py and inference/inference.py, `LORA_PATH`; training/grpo.py, `GRPOConfig`, which sets no number of epochs
   - [[sources/radiology-sft-grpo]], "Implementation details", for the one epoch
   - [[sources/trl-grpo-v0-16]], `RepeatRandomSampler.__len__` and the batch check
-- conditions: The 2,000 steps assume two GPUs, the released settings (8 attempts, 4 per GPU) and TRL v0.16.0, which the authors do not name; the GPUs of the LLaMA run are not stated. That the run used 2,000 reports is read from its folder name, "grpo_2000". Whether this checkpoint gave the published numbers is not known. Compute time and cost not reported. Code of 2025-09, paper of 2026-04.
+- conditions: The 2,000 steps assume two GPUs, the released settings (8 attempts, 4 per GPU) and TRL v0.16.0, which the authors do not name; the GPUs of the LLaMA run are not stated. That the run used 2,000 reports is read from its folder name, "grpo_2000". The folder name also suggests that the supervised stage of this run used 1,000 reports, where the paper reports 2,000, so it may not be one of the reported runs. Whether this checkpoint gave the published numbers is not known. Compute time and cost not reported. Code of 2025-09, paper of 2026-04.
 
 
 ## 200-explained-reports-rival-grpo
 After the same supervised stage, more supervised training on 200 reports with explanations written by GPT-4o gave a higher micro-F1 than GRPO on 2,000 reports in four of nine comparisons, and a lower one in five.
-- status: draft
+- status: checked
 - basis: Our count from one paper's table; the authors write that GRPO is generally better at the labels and the explained reports better at reasoning.
   - [[sources/radiology-sft-grpo]], table S5, "F1", and the paragraph on figure 4; figure 4, read by us from the picture, for Phi-3 on MIDRC
 - conditions: Qwen2.5-3B, Phi-3-mini, LLaMA 3.1-8B; sets of 100, 50 and 50 chest X-ray reports in English. GRPO won on all three models on MIMIC-CXR, the source of the training reports; the four losses are on NIH-CXR and MIDRC. One of the four, Phi-3 on MIDRC, is reversed in the paper's figure 4. Compute time and cost of neither are reported. Published 2026-04.
@@ -515,4 +515,4 @@ Qwen2.5-7B with supervised fine-tuning alone scored above Qwen2.5-3B with superv
 - status: draft
 - basis: One paper's own numbers, put side by side by us; the authors compare the two sizes only after GRPO.
   - [[sources/radiology-sft-grpo]], table S2, "Micro F1", Qwen-3B and Qwen-7B; "Implementation details"
-- conditions: MIMIC-CXR (100 reports), NIH-CXR (50), MIDRC (50), in English; the first two differences are far inside the 95% intervals. GRPO added 3.9, 1.1 and -0.3 points to the 7B. The 7B's supervised stage was on all parameters on one A100; how its GRPO stage was run (LoRA or all parameters, GPUs) is not reported, nor the compute time and cost. Published 2026-04.
+- conditions: MIMIC-CXR (100 reports), NIH-CXR (50), MIDRC (50), in English. All scores are majority votes of five answers. The first two differences are far inside the 95% intervals. GRPO added 3.9, 1.1 and -0.3 points to the 7B. The 7B's supervised stage was on all parameters on one A100; how its GRPO stage was run (LoRA or all parameters, GPUs) is not reported, nor the compute time and cost. Published 2026-04.

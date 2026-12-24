@@ -519,7 +519,7 @@ Supervised fine-tuning on 2,000 chest X-ray reports with labels only raised micr
 
 ## unchecked-gpt-4o-labels-trained-8b-to-its-level
 Trained only on labels that GPT-4o had made and that had had no formal quality check, LLaMA 3.1-8B matched GPT-4o against radiologists' labels on two sets of chest X-ray reports (micro-F1 0.826 against 0.826, 0.862 against 0.854) and passed it on a third (0.967 against 0.795).
-- status: draft
+- status: checked
 - basis: One paper, reporting its own runs; the authors say only that the model nearly matches its teacher.
   - [[sources/radiology-sft-grpo]], table S2, "Micro F1", Llama (SFT + GRPO) and GPT4-o; "Study design and data collection", item 1; "Stage 2: Reinforcement learning with GRPO" for GRPO reusing the same 2,000 reports; table 1 for the 98% lung opacity; table S1, column "Average", F1
 - conditions: Supervised fine-tuning, then GRPO, on 2,000 reports of MIMIC-CXR; tested on MIMIC-CXR (100), NIH-CXR (50) and MIDRC (50), in English. After supervised training alone it had 0.783, 0.847 and 0.895. The third set is narrow: 98% of its reports carry lung opacity. LLaMA's scores are majority votes of five answers; its single answers on MIMIC-CXR averaged 0.740 (table S1). Compute and cost not reported. Published 2026-04.

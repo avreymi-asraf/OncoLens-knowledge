@@ -49,7 +49,7 @@ Reinforcement learning on extraction quality, followed by distillation from a 27
 
 ## art-e-lifts-14b-above-o3
 GRPO raised Qwen2.5-14B-Instruct from 40 to 96 correct answers on 100 questions about emails in mailboxes not seen in training, where the best prompted model, o3, got 90.
-- status: draft
+- status: checked
 - basis: The company that makes the training library, reporting its own run.
   - [[sources/art-e-blog-charts]], accuracy-comparison and accuracy-training-progress
   - [[sources/art-e-blog]], "Monitoring Training" and "Define the Environment"
@@ -155,7 +155,7 @@ Fine-tuned on trajectories that a stronger model really produced with the tool, 
 
 ## thinking-model-drops-its-tools-under-rl
 Trained with GRPO directly, Qwen3-4B-Thinking-2507 hardly called its tool from the start, and its tool calls fell towards zero as training went on; supervised fine-tuning on tool trajectories first prevented this, and the model then ended only level with the instruct version.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs, shown in figures with no numbers in the text.
   - [[sources/demyagent-paper]], section 5.2, "Setup" and "Result", and section 5.3, "Result"
 - conditions: GRPO-TCR with a code interpreter, on reasoning problems a model can also solve without the tool; the authors say that such models could actively use tools, such as search engines, on tasks that need knowledge they lack, and report no test of it here. Run on 8 Tesla A100 80GB GPUs (appendix A.1); wall-clock time and cost not reported. Published 2025-10.
@@ -169,7 +169,7 @@ Repeating DemyAgent's supervised stage from the wrong base, Qwen3-4B, one person
 
 ## reasoning-that-cites-tool-results-can-be-trained
 After the earlier fine-tuning trajectories were rewritten so that every atom count and similarity value in the reasoning came from an earlier tool result, and about as many again, distilled from stronger closed models, were added, the share of trajectories that cite actual tool return values by number rose from 20.55% to 96.75% and accuracy on a yes-or-no task from 78.3% to 84.1%.
-- status: draft
+- status: checked
 - basis: One project's working notes on its own runs, in public code; the test set is private. The training set also grew from about 2,100 to 4,100 examples, half of them from stronger closed models, so neither gain can be put down to the rewriting alone.
   - [[sources/nmr-matching-agent-8f4a01f]], "What v5 is", the table of metrics, "Training data provenance", section 4.4 for the four tools, and the header of `cot_to_trajectory_v5.py`; README.md, section M3 (2,092 rows), for the "about 2,100"
 - conditions: Qwen3-32B, supervised fine-tuning of all parameters and no reinforcement learning; checking a molecule against its spectrum with four deterministic tools, 2,000 test cases. Without tools the accuracy was 72.9%. Compute not reported. Notes of 2026-11.
@@ -206,7 +206,7 @@ The radiology recipe never tested GRPO without supervised fine-tuning before it,
 
 ## radiology-grpo-eight-attempts-one-report-per-step
 The published GRPO script of the radiology recipe samples 8 attempts of at most 256 tokens per report, 4 per GPU, which on the two GPUs the paper names comes to one report per step and about 2,000 steps for one pass over its 2,000 reports.
-- status: draft
+- status: checked
 - basis: The attempts and lengths are in the authors' script; the paper gives neither. The report per step and the number of steps are our calculation from the way the TRL library builds its batches. That one run went further is our reading of the scripts, not reported by the authors.
   - [[sources/radiology-sft-grpo-code]], training/grpo.py, `GRPOConfig`; for the checkpoint, commit 9eddade, inference/merge_reasoning_model.py and inference/inference.py, `LORA_PATH`
   - [[sources/radiology-sft-grpo]], "Implementation details", for the two GPUs and the one epoch
@@ -244,7 +244,7 @@ After the same supervised stage, more supervised training on 200 reports with ex
 
 ## sft-on-7b-beat-sft-and-grpo-on-3b
 Qwen-7B (the paper does not state its version) with supervised fine-tuning alone scored above Qwen2.5-3B with supervised fine-tuning and GRPO on all three sets of chest X-ray reports (micro-F1 0.749, 0.830 and 0.938 against 0.729, 0.824 and 0.661).
-- status: draft
+- status: checked
 - basis: One paper's own numbers, put side by side by us; the authors compare the two sizes only after GRPO.
   - [[sources/radiology-sft-grpo]], table S2, "Micro F1", Qwen-3B and Qwen-7B; "Implementation details"; "Inference with majority voting" for the five-answer vote; the paragraph "To assess the impact of model scale" for the authors' own comparison
 - conditions: MIMIC-CXR (100 reports), NIH-CXR (50), MIDRC (50), in English. All scores are majority votes of five answers. The first two differences are far inside the 95% intervals. GRPO added 3.9, 1.1 and -0.3 points to the 7B. The 7B's supervised stage was on all parameters on one A100; how its GRPO stage was run (LoRA or all parameters, GPUs) is not reported, nor the compute time and cost. Published 2026-04.

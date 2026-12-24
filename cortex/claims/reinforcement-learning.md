@@ -144,3 +144,100 @@ One person reports training Qwen3.5-4B as a judgment model, which picks among an
 - basis: A thread on X about their own run, read in machine translation.
   - [[sources/astrohan-rlcd-post]], first and second post
 - conditions: LoRA of rank 8, 3 seeds; whether the 9 hours cover all three is not said. The post says it tied with Jev, the model it imitates, on 120 questions; no score before training is given in the two posts read. Not medical; neither code nor data were seen. Posted 2026-09.
+
+## grpo-after-sft-lifts-radiology-labels
+GRPO on the same 2,000 chest X-ray reports already used for supervised fine-tuning raised micro-F1 on disease labels in eight of nine comparisons, by about 4 points on average, with the largest gain for Qwen2.5-3B on MIMIC-CXR (0.644 to 0.729).
+- status: draft
+- basis: One peer-reviewed paper, reporting its own runs. The average is our calculation from its table.
+  - [[sources/radiology-sft-grpo]], table S2, "Micro F1", and "Main Text", paragraph on figure 2
+- conditions: Qwen2.5-3B, Phi-3-mini and LLaMA 3.1-8B, each on MIMIC-CXR (100 reports), NIH-CXR (50) and MIDRC (50), annotated by radiologists; 13 findings, reports in English; majority vote of five answers at every stage. The gains run from -0.9 to 8.5 points, and the 95% intervals of the two stages overlap in eight of the nine. On 1,000 more reports labelled by GPT-4o, Qwen and Phi-3 gained 6.7 and 5.0 points and LLaMA lost 0.5. The number of patients, GPU-hours and seeds are not reported. Published 2026-04.
+
+## radiology-grpo-gain-is-recall
+In the same runs GRPO raised recall in all nine comparisons and lowered precision in six of them.
+- status: draft
+- basis: Our count from the paper's table; the authors also say, for single diseases, that the gain comes mainly from recall.
+  - [[sources/radiology-sft-grpo]], table S2, "Micro precision" and "Micro recall"
+- conditions: GRPO after supervised fine-tuning against supervised fine-tuning alone; Qwen2.5-3B, Phi-3-mini, LLaMA 3.1-8B; three sets of 50 to 100 chest X-ray reports in English, majority vote of five. The reward averages precision and recall. Compute time and cost not reported. Published 2026-04.
+
+## grpo-gain-on-llama-needed-voting
+On MIMIC-CXR, single answers of LLaMA 3.1-8B were no better after GRPO than after supervised fine-tuning (mean micro-F1 0.740 against 0.752); its reported gain (0.783 to 0.826) appears only after a majority vote of five answers.
+- status: draft
+- basis: One paper's own numbers, put side by side by us; the authors do not remark on it. They say that answers become more diverse after GRPO and that voting uses this, without a measurement in the part we read.
+  - [[sources/radiology-sft-grpo]], table S1, column "Average", F1
+  - [[sources/radiology-sft-grpo]], table S2, "Micro F1", MIMIC, Llama
+- conditions: 100 chest X-ray reports in English, 13 findings, temperature 0.1. Single answers of Qwen2.5-3B and Phi-3-mini did gain (0.651 to 0.700 and 0.570 to 0.695). LLaMA was trained in GRPO through LoRA and the other two were not, so the cause cannot be told apart. Compute time and cost not reported. Published 2026-04.
+
+## radiology-grpo-recipe-has-no-rl-only-arm
+The radiology recipe never tested GRPO without supervised fine-tuning before it, so it does not show whether the supervised stage was needed.
+- status: draft
+- basis: Our reading of the list of configurations; the authors do not name it as a limit.
+  - [[sources/radiology-sft-grpo]], "Experiment settings", the five configurations
+- conditions: Qwen2.5-3B, Phi-3-mini, LLaMA 3.1-8B; labels from chest X-ray reports in English. A listed variant, supervised training on 200 reports with explanations alone, has no results in the paper or its supplement. Compute time and cost not reported. Published 2026-04.
+
+## radiology-grpo-reward-is-labels-plus-format
+The radiology recipe's GRPO reward was 0.8 times the mean of precision and recall on the disease list, plus 0.2 for a non-empty explanation; nothing in it judged whether the explanation was right.
+- status: draft
+- basis: The paper, and the authors' code, which computes the same weights.
+  - [[sources/radiology-sft-grpo]], "Stage 2: Reinforcement learning with GRPO" and the paragraph on limitations
+  - [[sources/radiology-sft-grpo-code]], training/reward.py, `pr_must_reason_reward`
+- conditions: Precision and recall are per report, against labels made by GPT-4o. An empty list is worth full marks when there is nothing to find and none otherwise. Qwen2.5-3B, Phi-3-mini, LLaMA 3.1-8B; chest X-ray reports in English. Compute time and cost not reported. Paper of 2026-04, code of 2025-12.
+
+## radiology-reward-check-weaker-than-stated
+The paper says an explanation that only repeats the disease list earns no format reward, but the published code withholds it only when the explanation is empty, contains a square bracket or has at most two words.
+- status: draft
+- basis: Our reading of the code, not a report by the authors; we did not run it. The function means to split the text at commas and full stops, but Python's `split` takes the pattern literally, so the text is never split.
+  - [[sources/radiology-sft-grpo]], "Stage 2: Reinforcement learning with GRPO", formatting correctness
+  - [[sources/radiology-sft-grpo-code]], training/reward.py, `check_string`
+- conditions: So a list of three or more words without brackets would be paid. How often a model used this is not known, and the code cannot be tied to the published runs with certainty. The text is first cut at certain signs, such as an equals sign or the word "code". GRPO on Qwen2.5-3B, Phi-3-mini, LLaMA 3.1-8B; compute time and cost not reported. Code of 2025-12.
+
+## radiology-reward-had-a-length-variant
+The code of the radiology recipe still holds an unused reward that gave half its weight to an explanation of at least 100 characters, which suggests that the authors tried paying for length before they settled on 0.8 for the labels and 0.2 for format.
+- status: draft
+- basis: Our inference from dead code below the function's return, and from a run folder named "length" in the first commit. The authors do not report such a trial, its order or its result.
+  - [[sources/radiology-sft-grpo-code]], training/reward.py, the block after the first `return rewards`; commit 31a6cbd, training/grpo.py, the removed `OUTPUT_DIR`
+- conditions: GRPO for labels from chest X-ray reports; the last model path in that script is a LLaMA. The paper names rewarding the length of the reasoning as something still to explore. Compute time and cost not found. Code of 2025-09 to 2025-12.
+
+## radiology-grpo-eight-attempts-one-report-per-step
+The published GRPO script of the radiology recipe samples 8 attempts of at most 256 tokens per report, 4 per GPU, which on the two GPUs the paper names comes to one report per step and about 2,000 steps for one pass over its 2,000 reports.
+- status: draft
+- basis: The attempts and lengths are in the authors' script; the paper gives neither. The report per step and the number of steps are our calculation from the way the TRL library builds its batches.
+  - [[sources/radiology-sft-grpo-code]], training/grpo.py, `GRPOConfig`; for the checkpoint, commit 9eddade, `LORA_PATH`
+  - [[sources/radiology-sft-grpo]], "Implementation details"
+  - [[sources/trl-grpo-v0-16]], `_get_train_sampler`, `RepeatRandomSampler.__len__` and the batch check
+- conditions: TRL v0.16.0 is our assumption; the script does not name its version. Two A100 GPUs are stated for Qwen2.5-3B and Phi-3-mini; the sentence does not say how many LLaMA 3.1-8B used. The paper reports a learning rate of 1e-6, the library's default, and one epoch. The script sets no number of epochs, and a LLaMA checkpoint named in its history is at step 5,500, so at least one run went further than one such pass or ran otherwise. GPU-hours and cost not reported. Code of 2025-09 to 2025-12, paper of 2026-04.
+
+## radiology-grpo-full-3b-lora-8b
+In the radiology recipe GRPO on LLaMA 3.1-8B went through LoRA of rank 16, after supervised fine-tuning of all its parameters on a single A100.
+- status: draft
+- basis: The paper's own report; the LoRA settings are also in the authors' script.
+  - [[sources/radiology-sft-grpo]], "Implementation details" and "Stage 1: Supervised Fine-Tuning (SFT) on disease labels"
+  - [[sources/radiology-sft-grpo-code]], training/grpo.py, `LoraConfig`
+- conditions: LoRA alpha 32, dropout 0.05, on the key, query and value projections and an output module. MedAlpaca-7B also used LoRA. For Qwen2.5-3B and Phi-3-mini the paper gives two A100 GPUs and mentions no LoRA, which we read as all parameters. Reports in English averaging about 48 in length, the unit not given. Run time, memory and cost not reported. Published 2026-04.
+
+## label-only-sft-erased-llama-explanations
+After supervised fine-tuning on answers whose explanation field was left empty, LLaMA 3.1-8B gave no explanations at all (reasoning recall 0.000 on three sets); GRPO brought it back to between 0.567 and 0.798.
+- status: draft
+- basis: One paper, reporting its own runs, scored by GPT-4o; a second scoring by Gemini agrees, by the paper's account. That the empty field taught the silence is our reading; the authors call it catastrophic forgetting.
+  - [[sources/radiology-sft-grpo]], table S3, "Reasoning recall", Llama; "Stage 1: Supervised Fine-Tuning (SFT) on disease labels"
+- conditions: Reasoning recall is the share of the true diseases that the explanation mentions, not whether it is faithful. Chest X-ray reports in English, sets of 100, 50 and 50. The GRPO prompt held a worked example of an explanation and the supervised prompt did not. Compute time and cost not reported. Published 2026-04.
+
+## label-only-sft-did-not-erase-qwen-and-phi-explanations
+The same label-only fine-tuning did not lower reasoning recall in Qwen2.5-3B or Phi-3-mini: it rose in all six comparisons with the untrained model, before any GRPO.
+- status: draft
+- basis: Our reading of the paper's table, against its text, which speaks of losses caused by the supervised stage on both models.
+  - [[sources/radiology-sft-grpo]], table S3, "Reasoning recall", Qwen-3B and Phi3; "Main Text", paragraph on figure 3
+- conditions: Scored by GPT-4o as the share of true diseases mentioned. The other measure, the share of predicted diseases that the explanation covers, did fall in three of the six. Chest X-ray reports in English, sets of 100, 50 and 50. After GRPO recall rose further in five of the six. Compute time and cost not reported. Published 2026-04.
+
+## 200-explained-reports-rival-grpo
+After the same supervised stage, more supervised training on 200 reports with explanations written by GPT-4o gave a higher micro-F1 than GRPO on 2,000 reports in four of nine comparisons, and a lower one in five.
+- status: draft
+- basis: Our count from one paper's table; the authors write that GRPO is generally better at the labels and the explained reports better at reasoning.
+  - [[sources/radiology-sft-grpo]], table S5, "F1", and the paragraph on figure 4
+- conditions: Qwen2.5-3B, Phi-3-mini, LLaMA 3.1-8B; sets of 100, 50 and 50 chest X-ray reports in English. GRPO won on all three models on MIMIC-CXR, the source of the training reports; the four losses are on NIH-CXR and MIDRC. One of the four, Phi-3 on MIDRC, is reversed in the paper's figure 4. Compute time and cost of neither are reported. Published 2026-04.
+
+## sft-on-7b-beat-sft-and-grpo-on-3b
+Qwen2.5-7B with supervised fine-tuning alone scored above Qwen2.5-3B with supervised fine-tuning and GRPO on all three sets of chest X-ray reports (micro-F1 0.749, 0.830 and 0.938 against 0.729, 0.824 and 0.661).
+- status: draft
+- basis: One paper's own numbers, put side by side by us; the authors compare the two sizes only after GRPO.
+  - [[sources/radiology-sft-grpo]], table S2, "Micro F1", Qwen-3B and Qwen-7B
+- conditions: MIMIC-CXR (100 reports), NIH-CXR (50), MIDRC (50), in English; the first two differences are far inside the 95% intervals. GRPO added 3.9, 1.1 and -0.3 points to the 7B. How the 7B was trained (LoRA or all parameters, GPUs) is not reported, nor the compute time and cost. Published 2026-04.

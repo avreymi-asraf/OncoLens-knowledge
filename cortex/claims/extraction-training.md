@@ -508,3 +508,24 @@ On the staging fields of oral cancer pathology reports, a 4B model that chooses 
 - basis: One preprint, reporting its own measurement.
   - [[sources/oral-pathology-decision-models]], section 3.2 and table 3, column Staging
 - conditions: The models are Tev1 4B and Nimble 9B; no training on the task. Reports in English from one centre in India, 1,113 of them; not a course of disease. Local models quantized, each run once, Qwen3.5-9B with thinking off. The authors put Nimble's lower accuracy overall, not on staging in particular, mainly down to asking 25 questions in one request. A strong cloud model had 0.998. Published 2026-11.
+
+## label-only-sft-on-2000-radiology-reports
+Supervised fine-tuning on 2,000 chest X-ray reports with labels only raised micro-F1 on 13 findings from between 0.18 and 0.43 to between 0.51 and 0.90 across three small models and three test sets.
+- status: draft
+- basis: One peer-reviewed paper, reporting its own runs.
+  - [[sources/radiology-sft-grpo]], table S2, "Micro F1", Qwen-3B, Llama and Phi3, columns Baseline and SFT; "Implementation details"
+- conditions: Qwen2.5-3B, Phi-3-mini and LLaMA 3.1-8B; one epoch, all parameters, one A100. Reports in English: MIMIC-CXR (100), NIH-CXR (50), MIDRC (50), annotated by radiologists; majority vote of five answers. The authors' inference script sends the prompt as plain text, without the models' chat format, which by our reading may have lowered the untrained scores ([[sources/radiology-sft-grpo-code]], inference/inference.py). The number of patients is not reported. Published 2026-04.
+
+## unchecked-gpt-4o-labels-trained-8b-to-its-level
+Trained only on labels that GPT-4o had made and nobody had checked, LLaMA 3.1-8B matched GPT-4o against radiologists' labels on two sets of chest X-ray reports (micro-F1 0.826 against 0.826, 0.862 against 0.854) and passed it on a third (0.967 against 0.795).
+- status: draft
+- basis: One paper, reporting its own runs; the authors say only that the model nearly matches its teacher.
+  - [[sources/radiology-sft-grpo]], table S2, "Micro F1", Llama (SFT + GRPO) and GPT4-o; "Study design and data collection", item 1
+- conditions: Supervised fine-tuning, then GRPO, on 2,000 reports of MIMIC-CXR; tested on MIMIC-CXR (100), NIH-CXR (50) and MIDRC (50), in English. After supervised training alone it had 0.783, 0.847 and 0.895. The third set is narrow: 98% of its reports carry lung opacity. Published 2026-04.
+
+## bioclinicalbert-level-with-grpo-trained-3b
+BioClinicalBERT, an encoder fine-tuned on the same 2,000 reports, was level with Qwen2.5-3B after supervised fine-tuning and GRPO on MIMIC-CXR (micro-F1 0.730 against 0.729), ahead on MIDRC (0.824 against 0.661) and behind on NIH-CXR (0.723 against 0.824).
+- status: draft
+- basis: One paper, reporting its own comparison.
+  - [[sources/radiology-sft-grpo]], table S2, "Micro F1", BioClinicalBERT and Qwen-3B; "Main Text", paragraph on conventional text classifiers
+- conditions: Labels of 13 findings from short chest X-ray reports in English; sets of 100, 50 and 50. LLaMA 3.1-8B after both stages was ahead of the encoder on all three. The encoder trained for 10 epochs, chosen by validation error, and the language models for one. It gives no explanation, and has a precision above its recall on every set. Published 2026-04.

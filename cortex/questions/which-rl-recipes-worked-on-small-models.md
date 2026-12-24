@@ -14,7 +14,7 @@ Our setting, for judging how close a recipe is: about 5,000 patients; an agent t
 ## What we have
 The recipes are compared in [[pages/rl-recipes-that-worked-on-small-models]]. After round 1 there are three studied with their code and history, each close to us in one way only:
 
-- [[claims/reinforcement-learning#art-e-lifts-14b-above-o3]] (draft): the closest form, an agent that opens emails one at a time; a 14B, about 80 dollars, no supervised stage. Each answer sits in one email.
+- [[claims/reinforcement-learning#art-e-lifts-14b-above-o3]]: the closest form, an agent that opens emails one at a time; a 14B, about 80 dollars, no supervised stage. Each answer sits in one email.
 - [[claims/reinforcement-learning#demyagent-grpo-doubles-a-tool-using-4b]]: the closest model size, a 4B agent; mathematics with a code tool, after a supervised stage.
 - [[claims/reinforcement-learning#grpo-after-sft-lifts-radiology-labels]]: the closest task, labels from clinical reports; one short report at a time, and about 4 points over supervised training.
 

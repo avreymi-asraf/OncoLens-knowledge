@@ -282,3 +282,116 @@ Until October 2026 the ART library could make a full-size GRPO update from a bat
 - basis: Our reading of the correction in the code: it skips groups of equal reward, whose tiny remainder was otherwise divided by the mean size of the advantages in the batch.
   - [[sources/art-commit-9ff5329]], tokenize.py and pack.py
 - conditions: Only when nearly all groups in a batch are ties; in a mixed batch the remainder is negligible. Found by an audit, with no harmed run, model or compute named. The version that trained the published ART-E in 2025-04 did not divide that way. Corrected 2026-10-10.
+## demyagent-grpo-doubles-a-tool-using-4b
+In 450 steps of GRPO-TCR, a GRPO variant, a tool-using Qwen3-4B that had first been fine-tuned on 3,000 recorded trajectories rose from 33.23% to 70.93% on AIME 2024 and from 29.79% to 68.13% on AIME 2025.
+- status: draft
+- basis: One preprint, reporting its own run. The text of its section 4.1 names the two starting scores in the reverse order; table 1 shows which belongs to which year.
+  - [[sources/demyagent-paper]], section 4.1, "Result", and table 1, column "w/ real trajectory"
+- conditions: Qwen3-4B-Instruct-2507 with a code interpreter; competition mathematics, average of 32 attempts per problem. About 30,000 training problems in mathematics, science and code; 450 steps of 64 problems are about one pass over them (our arithmetic). The paper states 3 epochs. How the checkpoint was chosen is not said, and the released script evaluates on AIME during training. Cost: [[claims/reinforcement-learning#demyagent-rl-cost]]. Published 2025-10.
+
+## demyagent-gain-over-the-untooled-base
+Against its own base model answering without tools, the released DemyAgent-4B gained 9.3 points on AIME 2024, 22.6 on AIME 2025 and 6.5 on GPQA-Diamond, and lost 8.3 on LiveCodeBench-v6.
+- status: draft
+- basis: One preprint's table; the subtraction is ours, and the authors do not discuss the loss. The base's scores without tools are partly the authors' own evaluation and partly taken from elsewhere.
+  - [[sources/demyagent-paper]], table 2, rows "Qwen3-4B-Instruct-2507" under self-contained reasoning and "DemyAgent-4B (Ours)"
+- conditions: Qwen3-4B-Instruct-2507: 63.3, 47.4, 52.0 and 35.1 without tools, against 72.6, 70.0, 58.5 and 26.8 after supervised fine-tuning and GRPO-TCR with a code interpreter. Given the tool before any training, the base scored only 17.9, 16.3, 44.3 and 23.0, so against that baseline the gains look much larger. Published 2025-10.
+
+## demyagent-rl-cost
+The reinforcement learning of the DemyAgent recipe on a 4B model took about 80 to 90 hours on eight 80 GB A100 GPUs for 450 steps, some 640 to 720 GPU-hours, after 5 to 6 hours of supervised fine-tuning.
+- status: draft
+- basis: The first author's approximate figures in a GitHub issue; the paper gives the hardware and not the time. The multiplication into GPU-hours is ours.
+  - [[sources/open-agentrl-issue-3]], first and second quotation
+  - [[sources/demyagent-paper]], appendix A.1, for the hardware
+- conditions: GRPO-TCR on Qwen3-4B, with a code interpreter over several turns; settings in [[claims/reinforcement-learning#demyagent-released-rl-settings]]. Said on 2025-10-23.
+
+## demyagent-released-rl-settings
+The released script of the DemyAgent recipe trains all parameters of the 4B model at a learning rate of 1e-6, on 64 problems with 16 attempts each per step, up to 16 turns and 20,480 response tokens per attempt, with no KL penalty.
+- status: draft
+- basis: The authors' code, first-hand. That all parameters are trained is our reading of the code: the script does not set LoRA and the framework's default is off; the authors do not state it.
+  - [[sources/open-agentrl-scripts-3aca69b]], `grpo_tcr_qwen3_4b.sh`, and the `lora_rank` defaults
+- conditions: GRPO with a token-level loss, clipped at 0.2 below and 0.28 above, and a penalty for answers in the last 4,096 tokens of the limit; one node with eight GPUs. The script is not proof of the settings of the released model, for which the paper gives an upper clip of 0.315. Commit 3aca69b, 2025-10-14.
+
+## tool-bonus-on-correct-answers-was-gamed
+A reward bonus for each tool call on correct answers taught the DemyAgent model to keep calling tools to verify answers it already had right, and the authors replaced it with a fixed reward in the released code.
+- status: draft
+- basis: The first author's explanation in a GitHub issue. The paper describes the bonus and does not report this; the released code confirms that a correct answer earns no bonus.
+  - [[sources/open-agentrl-issue-6]], second to fourth quotation
+  - [[sources/demyagent-paper]], equation 8, for the bonus as published
+  - [[sources/open-agentrl-reward-3aca69b]], `compute_score` in `reward.py`
+- conditions: GRPO on 4B and 7B models with a code interpreter; the model is not named in the answer. The bonus was 0.1 per call. The author calls the results of the two rewards comparable, with no numbers. Compute not reported. Said on 2025-11-09.
+
+## released-demyagent-tool-reward-is-constant
+In the released DemyAgent code the partial reward for using tools in a failed attempt never varies: the number of turns does not reach the reward function, so a wrong mathematics answer always scores -1.1 before any length penalty.
+- status: draft
+- basis: Our reading of the code, not reported by the authors, who had not answered the issue about it. An outside contributor reached the same conclusion from the same code, and a third party's run of it shows -1.1 for wrong answers.
+  - [[sources/open-agentrl-reward-3aca69b]], `reward.py`, `dapo.py`, `naive.py` and the `extra_info` field of the training set
+  - [[sources/open-agentrl-scripts-3aca69b]], `reward_manager=dapo`
+  - [[sources/open-agentrl-issue-13]], all three quotations
+  - [[sources/ohtani-grpo-tcr-quarter]], "Final Validation Results"
+- conditions: Commit 3aca69b, 2025-10-14; the fix proposed in 2026-05 was not merged by 2026-12-24. Whether the paper's own runs had the same fault is not known. If they did, their gains came without a working tool reward.
+
+## demyagent-partial-credit-only-for-code
+The released DemyAgent reward is pass or fail for mathematics (1 or -1.1), and for code it is the share of tests passed, a partial credit that the paper does not mention.
+- status: draft
+- basis: Our reading of the code, not reported by the authors. A third party's run shows such a partial score on code, 0.4375 with the answer counted as wrong.
+  - [[sources/open-agentrl-reward-3aca69b]], `reward.py`, `math_dapo.py` and `code_math.py` (`is_binary_reward=False`)
+  - [[sources/ohtani-grpo-tcr-quarter]], "Final Validation Results", row `taco_code`
+  - [[sources/demyagent-paper]], equation 8, which gives one rule for all tasks
+- conditions: Commit 3aca69b, 2025-10-14. The reward of code problems that cannot be run is -1.1. A penalty for overlong answers is added in both cases. No comparison with a pass-or-fail reward for code is given.
+
+## real-trajectories-beat-stitched-in-sft
+Fine-tuned on trajectories that a stronger model really produced with the tool, Qwen3-4B scored 29.79% on AIME 2025, against 3.65% when fine-tuned on reasoning texts into which tool calls had been inserted afterwards.
+- status: draft
+- basis: One preprint, reporting its own runs; the real set is the authors' own.
+  - [[sources/demyagent-paper]], section 3.1 and table 1; appendix A.3 for how the set was built
+- conditions: Before any reinforcement learning; Qwen3-4B-Instruct-2507, average of 32 attempts, with a code interpreter. On AIME 2024 33.23% against 4.38%; for Qwen2.5-7B 18.24% against 5.21% on AIME 2025. The real set: 3,000 trajectories by Qwen3-Coder-30B-A3B, two thirds of them picked by a reward model that scores reasoning. The two sets also differ in their problems. Published 2025-10.
+
+## weak-model-stalls-on-problems-too-hard-for-it
+Qwen2.5-7B stopped improving on the 30,000 problems on which Qwen3-4B kept improving, its average reward staying around zero, until problems it always or never solved in 8 trial attempts were dropped and the mix of difficulty was matched to the 4B's.
+- status: draft
+- basis: One preprint, reporting its own runs. The effect is shown in a figure, with no numbers in the text.
+  - [[sources/demyagent-paper]], section 3.3
+- conditions: GRPO-TCR with the same settings, after supervised fine-tuning, with a code interpreter; measured on AIME 2025. The size of the filtered set and the compute are not reported, and the authors do not plan to release it. Published 2025-10.
+
+## loose-clip-and-length-penalty-beat-plain-grpo-for-agents
+On a tool-using Qwen3-4B, GRPO with a looser upper clip and a penalty for overlong answers reached 70.93% on AIME 2024 and 68.13% on AIME 2025, where the authors' plain GRPO peaked at 54.7% and 40.93%.
+- status: draft
+- basis: One preprint, reporting its own runs. The authors credit the clip and the penalty. Their appendix shows that the plain version also kept a KL penalty, and gives its response limit as 16,384 tokens where the released script of the other uses 20,480, so the two causes are not isolated.
+  - [[sources/demyagent-paper]], section 4.1, "Result"; appendix A.1 for the baseline
+  - [[sources/open-agentrl-scripts-3aca69b]], `grpo_tcr_qwen3_4b.sh`, for the settings of the better version
+- conditions: Average of 32 attempts per problem, 450 steps for the better version, which passed the plain one's best within 100. Clip 0.2 below and 0.28 above against 0.2 both ways; KL weight 0 against 0.001. Cost of the plain run not reported. Published 2025-10.
+
+## upper-clip-has-an-optimum-for-small-agents
+Raising the upper clip of GRPO from 0.28 to 0.315 reached the same score in 60 steps instead of 100, while 0.35 left Qwen3-4B learning worse than 0.28 after a faster start.
+- status: draft
+- basis: One preprint, reporting its own runs; the curves are in a figure and only the step counts are in the text, which does not name the model of the 60-against-100 comparison.
+  - [[sources/demyagent-paper]], section 4.3, "Results"
+- conditions: GRPO-TCR on Qwen2.5-7B and Qwen3-4B after supervised fine-tuning, on AIME 2025 with a code interpreter. The released DemyAgent-4B used 0.315. Compute not reported. Published 2025-10.
+
+## thinking-model-drops-its-tools-under-rl
+Trained with GRPO directly, Qwen3-4B-Thinking-2507 called its tool less and less until it hardly called it at all; supervised fine-tuning on tool trajectories first prevented this, and the model then ended only level with the instruct version.
+- status: draft
+- basis: One preprint, reporting its own runs, shown in figures with no numbers in the text.
+  - [[sources/demyagent-paper]], section 5.2 and section 5.3, "Result"
+- conditions: GRPO-TCR with a code interpreter, on reasoning problems a model can also solve without the tool; the authors say that such models do use tools when the knowledge lies outside them, as with search engines, and did not test it here. Compute not reported. Published 2025-10.
+
+## agentic-grpo-on-4b-runs-on-four-4090
+GRPO on a tool-using Qwen3-4B ran on four 24 GB RTX 4090 GPUs in about 13 hours, some 52 GPU-hours, for 3 passes over 490 problems; the report does not show that it improved the model.
+- status: draft
+- basis: One individual's model card for their own run of the Open-AgentRL code; no logs. The multiplication into GPU-hours is ours.
+  - [[sources/ohtani-grpo-tcr-quarter]], "GRPO-TCR Configuration" and "Final Validation Results"
+- conditions: 366 steps of 4 problems with 8 attempts each, up to 10,480 response tokens and 16 turns, weights and optimizer offloaded to the CPU; described as full fine-tuning. Validated on 10 problems, with no score before training; four of the five sets had no right answer. Mathematics, science and code. Card of 2026-03.
+
+## sft-from-a-thinking-base-with-short-budget-gave-no-gain
+Repeating DemyAgent's supervised stage from the wrong base, Qwen3-4B, one person's model used its tool on 26 of 30 problems instead of 7, and still scored 10.0% on AIME 2024 against 14.2% before.
+- status: draft
+- basis: Our reading of one individual's logs and commit titles; they wrote no report. They deleted the checkpoints as trained from the wrong base.
+  - [[sources/demyagent-sft-repro-logs]], the two evaluation summaries, `MODEL=` in `logs/eval_base.log`, and the commit titles
+- conditions: The authors' 3,000 trajectories, all parameters, learning rate 1e-4, about 2 epochs; the last 1.5 took 6.2 hours on one GPU. Average of 4 attempts with at most 6 turns and 4,096 tokens in total, where the paper allowed 16,384 or more; on 10 of the 30 problems no attempt reached an answer after training, on 19 before. Supervised fine-tuning only, no reinforcement learning. The difference is 5 attempts of 120, within what chance could give. Logs of 2026-08.
+
+## reasoning-that-cites-tool-results-can-be-trained
+Rewriting the fine-tuning trajectories so that every number in the reasoning came from an earlier tool result raised the share of attempts whose reasoning agreed with their tools from 20.55% to 96.75%, and accuracy on a yes-or-no task rose from 78.3% to 84.1%.
+- status: draft
+- basis: One project's working notes on its own runs, in public code; the test set is private. The training set also grew from about 2,100 to 4,100 examples, half of them from stronger closed models, so the gain in accuracy cannot be put down to the rewriting alone.
+  - [[sources/nmr-matching-agent-8f4a01f]], "What v5 is", the table of metrics, "Training data provenance", and the header of `cot_to_trajectory_v5.py`
+- conditions: Qwen3-32B, supervised fine-tuning of all parameters and no reinforcement learning; checking a molecule against its spectrum with four deterministic tools, 2,000 test cases. Without tools the accuracy was 72.9%. Compute not reported. Notes of 2026-11.

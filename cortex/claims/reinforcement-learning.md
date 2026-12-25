@@ -176,7 +176,7 @@ Qwen-7B (the paper does not state its version) with supervised fine-tuning alone
 
 ## ehrmind-settings
 EHRMind trained Llama-3.2-3B-Instruct on medical calculations with GRPO, on a training set the paper gives as 10,053 questions, with 12 attempts each, for 2 epochs at a learning rate of 1e-6, with or without a supervised warm-up on 2,010 of the same questions.
-- status: draft
+- status: checked
 - basis: The authors' preprint; the exact name of the model is in their later revision. The rest is our reading of their code: 32 questions a step, and all parameters trained, since LoRA is named nowhere in it outside the copied generation engine and one comment.
   - [[sources/ehrmind-paper]], F.1.1, table 5 and F.1.3 for the settings and the warm-up set; "Runtime Efficiency" for the hours; F.2.1, F.2.2, F.2.3, F.3.2 and F.3.3 for the other tasks
   - [[sources/ehrmind-revision-2026-03]], "Training", "LLaMA-3-3B (Llama-3.2-3B-Instruct)", and footnote 3
@@ -186,7 +186,7 @@ EHRMind trained Llama-3.2-3B-Instruct on medical calculations with GRPO, on a tr
 
 ## ehrmind-rl-with-and-without-warm-up
 On medical calculations a 3B model rose from 9.74% to 41.26% with reinforcement learning alone, to 37.82% with a supervised warm-up alone, and to 51.96% with the warm-up followed by reinforcement learning.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs, one per arm, with no seeds or intervals. The overlap of notes is our count in the released files.
   - [[sources/ehrmind-paper]], table 1, column "Overall", and findings 1 and 2 of section 3.2; "Training" in section 3.1 for the choice of the checkpoint
   - [[sources/ehrmind-released-data-5831b41]], the line on notes shared by training and test, and the line "medcalc/val.parquet"
@@ -195,14 +195,14 @@ On medical calculations a 3B model rose from 9.74% to 41.26% with reinforcement 
 
 ## ehrmind-rl-after-warm-up-helped-two-categories
 After the supervised warm-up, reinforcement learning raised accuracy much in only two of the seven kinds of medical calculation, laboratory (30.88 to 55.66) and physical (49.19 to 81.25); in the other five it changed it by -4.2 to +5.0 points.
-- status: draft
+- status: checked
 - basis: Our subtraction from one preprint's table; the authors do not remark on it.
   - [[sources/ehrmind-paper]], table 1, rows "EHRMind-SFT (warm-up)" and "EHRMind-SFT-RLVR"; table 5 for the sizes; appendix E, "Usage in Experiments", for which kinds are rule-based
 - conditions: The two hold 7,960 of the 10,053 training questions. Both are equation-based, but so are date and dosage (240 and 160 questions, -1.7 and +5.0 points); the three rule-based kinds have 1,229, 77 and 387. The five others have 77 to 1,229 each, so the effects of amount of data and kind of question cannot be cleanly told apart. The +5.0 is two questions of 40. In those five the warm-up did nearly all of the work: dosage conversion went from 7.50 to 75.00 by it, and stayed at 7.50 under reinforcement learning alone. Llama-3.2-3B-Instruct, GRPO, one run per arm, MedCalc-Bench; compute in [[claims/reinforcement-learning#ehrmind-settings]]. Published 2025-05.
 
 ## rl-alone-gave-up-one-class
 On matching patients to trials, a 3B model trained with reinforcement learning alone almost stopped getting one of three answers right (F1 on "Irrelevant" 0.53, from 29.29 untrained); with a supervised warm-up before it that F1 was 34.61.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs, one per arm. The overlap of patients is our count in the released files and our reading of the script that splits them; the paper says only that the data were divided at random.
   - [[sources/ehrmind-paper]], table 2, with its row "LLaMA-3 (11) | 3B" for the untrained model, and finding 2 of section 4.3; F.2.1 and F.2.2 for the data
   - [[sources/ehrmind-released-data-5831b41]], the lines on matching
@@ -220,7 +220,7 @@ On predicting four diagnoses, a supervised warm-up on 304 to 402 examples change
 
 ## pass-at-12-foretells-gain-from-rl
 By kind of medical calculation, the share of training questions that an untrained 3B model got right within 12 attempts went with how much reinforcement learning alone then raised its accuracy (reported R2 0.91): dosage conversion, at 3.4%, gained nothing.
-- status: draft
+- status: checked
 - basis: One preprint, on seven points. The authors draw from it that a low share means a warm-up is needed; the checks in the conditions are ours.
   - [[sources/ehrmind-paper]], section 3.3; table 1 for the gains; section 4.3, finding 1, and table 2 for matching, with its row "LLaMA-3 (11) | 3B" for the untrained model; appendix E for the stricter count and the time
   - [[sources/ehrmind-figures]], figures 1 and 2
@@ -230,9 +230,9 @@ By kind of medical calculation, the share of training questions that an untraine
 Reinforcement learning alone left a 3B model as ignorant of a drug conversion factor as before (probability of the right number 0.008, from 0.006), where a supervised warm-up brought it to 0.362.
 - status: draft
 - basis: The authors' revision of their preprint, reporting their own probe of one fact.
-  - [[sources/ehrmind-revision-2026-03]], "Teacher-forced probing", table 10, "Robustness to Prompt Variations" (E.1.6) for the 1,024 wordings, section 3.4 with table 2, and the passage on the training explanations
+  - [[sources/ehrmind-revision-2026-03]], "Teacher-forced probing", table 10, "Robustness to Prompt Variations" (E.1.6) for the 1,024 wordings, section 3.4 with table 2, and the passage on the counts in training
   - [[sources/ehrmind-figures]], figure 1, "unseen"
-- conditions: Llama-3.2-3B-Instruct, GRPO, medical calculations. Over 1,024 wordings of the prompt the number was ranked first in none for the model trained with reinforcement learning alone and in all after the warm-up. On 100 test questions, those with both the fact and the answer right went from 0 to 48 with the warm-up; reinforcement learning alone is not in that count. Among the questions answered right, the facts the model also knew were met more often in the training explanations than those it did not know (18.56 against 7.79 times). On questions whose formula was not in training, no arm passed 13.1%. Compute: [[claims/reinforcement-learning#ehrmind-settings]]. Revision of 2026-03.
+- conditions: Llama-3.2-3B-Instruct, GRPO, medical calculations. Over 1,024 wordings of the prompt the number was ranked first in none for the model trained with reinforcement learning alone and in all after the warm-up. On 100 test questions, those with both the fact and the answer right went from 0 to 48 with the warm-up; reinforcement learning alone is not in that count. Among the questions answered right, the facts the model also knew were met more often in training than those it did not know (18.56 against 7.79 times). On questions whose formula was not in training, no arm passed 13.1%. Compute: [[claims/reinforcement-learning#ehrmind-settings]]. Revision of 2026-03.
 ## memreread-settings
 The MemReread recipe trained Qwen3-4B with a GRPO variant, without a supervised stage, on 8,192 HotpotQA questions with contexts of about 40,000 tokens, with 4 attempts on each of 64 questions per step at a learning rate of 1e-6, and converged in 80 to 120 steps: 40 hours on eight 80 GB A800 GPUs.
 - status: checked
@@ -252,7 +252,7 @@ Trained this way, the MemReread agent on Qwen3-4B rose from 44.6% to 58.4% on qu
 
 ## chunk-agent-beats-whole-context-only-after-rl
 At 8K to 128K tokens, a chunk-reading agent on Qwen3-4B did not beat the same model given the whole text until it was trained: 50.3% untrained against 54.2% on average, level after GRPO (55.0%), and ahead after the authors' GRPO variant (63.9%).
-- status: draft
+- status: checked
 - basis: One preprint's tables, put side by side by us; the averages are ours. The authors compare only the fully trained agent with the whole-text model.
   - [[sources/memreread-paper]], table 14, row "Qwen3", and table 12, columns 8K to 128K
   - [[sources/memreread-paper]], table 1, "4B", row "MemAgent"; appendix B.4, for the 128 questions per length
@@ -260,7 +260,7 @@ At 8K to 128K tokens, a chunk-reading agent on Qwen3-4B did not beat the same mo
 
 ## rereading-lifts-a-trained-chunk-agent
 The trained MemReread-4B scored 47.1% when it could read the text only once, 51.0%, 52.5%, 58.4% and 59.3% when it could reread it up to 1, 2, 3 and 4 times, at 3 to 4 times the running time of a single-pass agent for a limit of 3.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs. The numbers per limit are only in its first version; the second shows them as a figure and repeats those for 0 and 3.
   - [[sources/memreread-paper-v1]], table 2, "2WikiMultiHopQA" and "HotpotQA", column "Avg."
   - [[sources/memreread-paper]], table 2, rows "w/o Rereading" and "w/o Decomposition"; section 4.3, "Inference Time Overhead"; section 4.4.4; appendix C.1 and B.4; appendix B.3.3, table 8, for the limit in training
@@ -271,11 +271,11 @@ Replacing MemReread-4B's rereadings by retrieval lowered it from 58.4% to 34.5%,
 - status: draft
 - basis: One preprint, reporting its own runs; the comparison with not going back is ours. The paper does not describe how the retrieval variant works in the part that reports it. That training may explain part of the loss is our remark, not the authors'.
   - [[sources/memreread-paper]], table 2, rows "MemReread(Full)", "All Readings → Retrieval", "Rereadings → Retrieval" and "w/o Rereading"; section 4.4.3
-  - [[sources/memreread-paper]], table 3, column 1/8, and section 3.3, for the search that chooses chunks
+  - [[sources/memreread-paper]], table 3, column 1/8, and section 3.3, for the search that chooses chunks; appendix B.4 for the 128 questions per length
 - conditions: 2WikiMultiHopQA, average over 8K to 1M tokens, 128 questions per length. The model was trained to read and not to use retrieval, which may explain part of the loss. In the faster variant (53.1%) the search is BM25 with the model's sub-question; how the two retrieval ablations search is not said. All readings replaced by retrieval gave 25.7%. ReA-GRPO on Qwen3-4B; compute: [[claims/reinforcement-learning#memreread-settings]]. Published 2026-05, version of 2026-10.
 ## small-search-agent-settings
 A Qwen3.5-0.8B was trained to answer questions with a Wikipedia search tool by GRPO alone, with no supervised or distillation stage: 5 attempts on each of 64 questions per step, a learning rate of 1e-6, and at most one pass, about 312 steps, over 19,968 questions.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs; the authors' configuration file agrees. Two points are our reading: that all parameters were trained, because LoRA is switched off in the file, and that there was no supervised stage, because training starts from the released model and the paper describes none.
   - [[sources/small-search-agents-paper]], abstract ("no distillation step in the training loop"), section 5.1, section 5.3 and the paragraph "All nine runs share one configuration" (appendix I); appendix I, "Three legs ran past the seed cap"
   - [[sources/small-search-agents-hf-cards]], config_snapshot.yaml, `num_generations_per_prompt`, `num_prompts_per_step`, `lora_cfg` and `lr`; "The 9 runs" and "Recipe", for the hardware
@@ -285,5 +285,5 @@ A Qwen3.5-0.8B was trained to answer questions with a Wikipedia search tool by G
 GRPO raised Qwen3.5-0.8B from an average exact match of 0.092 untrained to between 0.249 and 0.322 across nine runs of up to 180 steps, and to 0.352 in the best run after 310, on seven question-answering sets.
 - status: draft
 - basis: One preprint, reporting its own runs. The authors say that choosing the checkpoint on the reported sets inflates every score, and that no supervised control was run.
-  - [[sources/small-search-agents-paper]], "Every trained run clears the 0.092 untrained floor" (section 6.1), table 1, table 3, the paragraph on limitations (section 7), and section 6.5, "A caution for anyone comparing training curves across shapes", for the main remaining failure
+  - [[sources/small-search-agents-paper]], "Every trained run clears the 0.092 untrained floor" (section 6.1), table 1, table 3, the paragraph on limitations (section 7), and section 6.5, "A caution for anyone comparing training curves across shapes", for the main remaining failure; sections 5.1 and 5.2 for the linked facts of MuSiQue and the cost per pass
 - conditions: GRPO on MuSiQue with a Wikipedia search tool; best checkpoint of each run, 51,713 questions, macro average. On MuSiQue itself, whose questions need 2 to 4 linked facts, the best checkpoints reached only 0.071 to 0.161; its untrained score is not given. The authors saw as the main remaining failure that the model does not find the entity that links one step to the next, and did not count it. Six of the nine runs were scored with the model's thinking closed, unlike in training: [[claims/rl-cost-and-stability#search-agent-scored-in-another-mode]]. About 120 to 140 dollars per full pass. Published 2026-09.

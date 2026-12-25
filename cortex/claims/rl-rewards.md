@@ -113,7 +113,7 @@ MemReread pays 1 for a final answer that matches and 0 otherwise, uses the numbe
 
 ## rea-grpo-beats-grpo-on-test-not-in-training
 On questions from another set than the training questions, MemReread-4B averaged 58.4% after the authors' GRPO variant, which ranks attempts of equal outcome by their number of rereadings, against 49.8% after GRPO and 44.6% untrained, although the authors report that the two matched in validation.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs, one of each as far as stated. The average for GRPO is ours. That the two sentences pull apart is our remark; the authors do not explain it. What the released code does with the variant off is our reading of it; we did not run it.
   - [[sources/memreread-paper]], table 12, and appendix C.3, first paragraph; table 2, rows "MemReread(Full)" and "w/o RL Training"; section 3.2 for the variant; section 4.1, "Main Datasets"; appendix B.4
   - [[sources/memreread-paper-figures]], figure 13, left panel, for the overlapping curves
@@ -122,7 +122,7 @@ On questions from another set than the training questions, MemReread-4B averaged
 
 ## ranking-by-passes-cut-rereading-only-where-not-needed
 The authors' GRPO variant, which ranks attempts of equal outcome by their number of rereadings, used 0.17 rereadings per question on RULER-QA where their GRPO baseline used 2.42, with a higher score (64.0% against 58.8%), but on multi-hop questions the agent still used nearly all of the 3 it was allowed (2.86 against 2.93).
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs; the averages for multi-hop questions are ours. The variant also differs from GRPO in how mixed groups are scored, and no run isolates the ranking; the remark on cost is ours.
   - [[sources/memreread-paper]], section 3.2; table 13, and table 12, rows "Average Rereading (p)"; section 4.4.5, on RULER-QA as largely linear
 - conditions: MemReread on Qwen3-4B, limit of 3 rereadings, ReA-GRPO against GRPO. Multi-hop: 2WikiMultiHopQA, average over eight lengths; the untrained agent used 2.92. Our reading: on the questions that need facts joined, the reward barely lowered the cost, which stayed near the limit. Compute: [[claims/reinforcement-learning#memreread-settings]]. Published 2026-05, version of 2026-10.
@@ -143,7 +143,7 @@ In that study the exact-match reward gave the lowest average exact match at each
 
 ## reward-ranking-unclear-in-training-mode
 Where that study can be read in the mode the model was trained in, with its thinking open, the exact-match reward is not clearly behind: at the one seed so evaluated it averaged 0.265 over the checkpoints at steps 10 to 180 against 0.256 and 0.258 for the two F1 rewards, but 0.277 against 0.281 and 0.285 over steps 100 to 180, and in training all three gave about the same share of fully right attempts.
-- status: draft
+- status: checked
 - basis: Our count over the authors' published files. The authors report a peak training exact match of 20 to 22% for all three (section 6.5), but neither the difference in mode nor the held-out comparison in matched mode. Same runs as the paper, so not independent of it.
   - [[sources/small-search-agents-rollout-count]], table B, seed 42, and table A, the rows "all"
   - [[sources/small-search-agents-paper]], section 6.5, "A caution for anyone comparing training curves across shapes"

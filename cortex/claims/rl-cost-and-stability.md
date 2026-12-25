@@ -117,7 +117,7 @@ On a tool-using Qwen3-4B, GRPO with a looser upper clip and a penalty for overlo
 
 ## search-agent-scored-in-another-mode
 Six of the nine runs of the small search agent study were trained with the model's thinking open and scored with it closed; there many checkpoints stopped searching and scored far lower, about the untrained score where almost no question was searched, and in the one run set beside its training curve the training reward showed nothing.
-- status: draft
+- status: checked
 - basis: Our count over the authors' published files, supported by their evaluation script. The paper says that training and evaluation prompts are byte-identical; it calls one of these falls a deep collapse and does not explain it. That the closed thinking causes it is our inference: no run was scored both ways.
   - [[sources/small-search-agents-rollout-count]], tables B, C, D and E
   - [[sources/reason-over-search-code-2b38642]], training prompt (`enable_thinking=True`) and scripts/run_m9_5_ckpt.sh (`--enable_thinking false`)
@@ -128,5 +128,5 @@ Six of the nine runs of the small search agent study were trained with the model
 Trained with an exact-match reward, Qwen3.5-0.8B still ran 10% to 36% of its attempts into the token limit at the end of training, against about 1% with either F1 reward, although no reward had a term for length.
 - status: draft
 - basis: One preprint, reporting its own training logs. Why is the authors' hypothesis: under exact match a finished wrong answer and an unfinished one both earn 0.
-  - [[sources/small-search-agents-paper]], "Reward density has a second, practical consequence" and "We hypothesise that the driver is the 8192-token generation cap" (section 6.4) and table 2 with the paragraph after it (appendix C)
+  - [[sources/small-search-agents-paper]], "Reward density has a second, practical consequence" and "We hypothesise that the driver is the 8192-token generation cap" (section 6.4) and table 2 with the paragraph after it (appendix C); section 5.2 for the limit of 10 turns and the cost per pass
 - conditions: Limit of 8,192 tokens and 10 turns; three seeds: 9.7%, 14.1% and 35.6%. At the start 62% to 63% of attempts hit the limit at seed 44. There, after 310 steps, an attempt took 6,031 tokens and 6.2 searches with exact match, against 3,694 and 3.4 with F1. GRPO on MuSiQue, about 120 to 140 dollars per full pass. Published 2026-09.

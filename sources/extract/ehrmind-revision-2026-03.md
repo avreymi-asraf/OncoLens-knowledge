@@ -194,3 +194,21 @@ Comparison with automatic evaluation. We
 further compare human judgments with the GPT-4obased automatic evaluation and observe an agreement
 rate of 78.33%. This indicates that the automatic
 evaluation is broadly aligned with human preference.
+
+[...]
+
+E.1.6. Robustness to Prompt Variations for
+Token-level Knowledge Probing
+
+[...]
+
+To evaluate whether our probing results in §E.1.4
+are sensitive to prompt formulations, we conduct a
+systematic prompt search following prior work ProTeGi (Pryzant et al., 2023) on automated prompt
+optimization.
+Setup. We use the official implementation of ProTeGi to generate a large set of instruction wrappers
+and evaluate the probing results under diverse prompt
+formulations. In total, we search over 1024 prompts.
+For each prompt, we measure the probability assigned
+to the correct knowledge token, its rank among candidate tokens, and the fraction of cases where the
+correct token is ranked first.

@@ -114,18 +114,18 @@ MemReread pays 1 for a final answer that matches and 0 otherwise, uses the numbe
 ## rea-grpo-beats-grpo-on-test-not-in-training
 On questions from another set than the training questions, MemReread-4B averaged 58.4% after the authors' GRPO variant, which ranks attempts of equal outcome by their number of rereadings, against 49.8% after GRPO and 44.6% untrained, although the authors report that the two matched in validation.
 - status: draft
-- basis: One preprint, reporting its own runs, one of each as far as stated. The average for GRPO is ours. That the two sentences pull apart is our remark; the authors do not explain it.
-  - [[sources/memreread-paper]], table 12, and appendix C.3, first paragraph
+- basis: One preprint, reporting its own runs, one of each as far as stated. The average for GRPO is ours. That the two sentences pull apart is our remark; the authors do not explain it. What the released code does with the variant off is our reading of it; we did not run it.
+  - [[sources/memreread-paper]], table 12, and appendix C.3, first paragraph; table 2, rows "MemReread(Full)" and "w/o RL Training"; section 3.2 for the variant; section 4.1, "Main Datasets"; appendix B.4
   - [[sources/memreread-paper-figures]], figure 13, left panel, for the overlapping curves
   - [[sources/memreread-reward-b03cb3d]], `compute_node_reward` and the `else` branch of `use_ReA`
 - conditions: 2WikiMultiHopQA, 8K to 1M tokens, 128 questions per length; trained on HotpotQA. GRPO was ahead at one length of eight (64.1 against 59.4 at 32K). The gap was smaller on three other sets: 5.2 points on RULER-QA, 0.9 on LongBench-E-QA, 1.9 on LongBench-v2 (table 13). The paper does not define its GRPO baseline; the released code, with the variant off, still charges right answers for extra rereadings. Compute: [[claims/reinforcement-learning#memreread-settings]]; that of the GRPO run is not reported. Published 2026-05, version of 2026-10.
 
 ## ranking-by-passes-cut-rereading-only-where-not-needed
-Ranking attempts of equal outcome by their number of rereadings cut them from 2.42 to 0.17 per question on RULER-QA, with a higher score than GRPO (64.0% against 58.8%), but on multi-hop questions the agent still used nearly all of the 3 it was allowed (2.86 against 2.93).
+The authors' GRPO variant, which ranks attempts of equal outcome by their number of rereadings, used 0.17 rereadings per question on RULER-QA where their GRPO baseline used 2.42, with a higher score (64.0% against 58.8%), but on multi-hop questions the agent still used nearly all of the 3 it was allowed (2.86 against 2.93).
 - status: draft
-- basis: One preprint, reporting its own runs; the averages for multi-hop questions are ours.
-  - [[sources/memreread-paper]], table 13, and table 12, rows "Average Rereading (p)"; section 4.4.5, on RULER-QA as largely linear
-- conditions: MemReread on Qwen3-4B, limit of 3 rereadings, ReA-GRPO against GRPO. Multi-hop: 2WikiMultiHopQA, average over eight lengths; the untrained agent used 2.92. So on the questions that need facts joined, the limit, and not the reward, set the cost. Compute: [[claims/reinforcement-learning#memreread-settings]]. Published 2026-05, version of 2026-10.
+- basis: One preprint, reporting its own runs; the averages for multi-hop questions are ours. The variant also differs from GRPO in how mixed groups are scored, and no run isolates the ranking; the remark on cost is ours.
+  - [[sources/memreread-paper]], section 3.2; table 13, and table 12, rows "Average Rereading (p)"; section 4.4.5, on RULER-QA as largely linear
+- conditions: MemReread on Qwen3-4B, limit of 3 rereadings, ReA-GRPO against GRPO. Multi-hop: 2WikiMultiHopQA, average over eight lengths; the untrained agent used 2.92. Our reading: on the questions that need facts joined, the reward barely lowered the cost, which stayed near the limit. Compute: [[claims/reinforcement-learning#memreread-settings]]. Published 2026-05, version of 2026-10.
 ## small-search-agent-three-rewards
 The small search agent study compared three rewards on the final answer alone: exact match (1 or 0), word overlap with the right answer (token F1), and the same F1 with 0.1 for a well-formed answer that shares no word with the right one.
 - status: checked
@@ -142,10 +142,11 @@ In that study the exact-match reward gave the lowest average exact match at each
 - conditions: Seeds 42, 43 and 44: exact match 0.301, 0.264, 0.249; F1 0.313, 0.283, 0.318; F1 with floor 0.322, 0.292, 0.308. The two F1 rewards cannot be told apart. The authors give p of 0.037, or 0.074 and 0.111 under stricter readings. With longer runs exact match was last at two of three seeds. The two seeds with the wider spread were scored in another mode than they were trained in: [[claims/rl-rewards#reward-ranking-unclear-in-training-mode]]. Qwen3.5-0.8B, GRPO, 5 attempts per question, MuSiQue, seven test sets; about 120 to 140 dollars per full pass. Published 2026-09.
 
 ## reward-ranking-unclear-in-training-mode
-Where that study can be read in the mode the model was trained in, with its thinking open, the exact-match reward is hardly behind: at the one seed so evaluated it averaged 0.265 over the checkpoints up to step 180, against 0.256 and 0.258 for the two F1 rewards, and in training all three gave about the same share of fully right attempts.
+Where that study can be read in the mode the model was trained in, with its thinking open, the exact-match reward is not clearly behind: at the one seed so evaluated it averaged 0.265 over the checkpoints at steps 10 to 180 against 0.256 and 0.258 for the two F1 rewards, but 0.277 against 0.281 and 0.285 over steps 100 to 180, and in training all three gave about the same share of fully right attempts.
 - status: draft
-- basis: Our count over the authors' published files; the authors report neither the difference in mode nor this comparison. Same runs as the paper, so not independent of it.
+- basis: Our count over the authors' published files. The authors report a peak training exact match of 20 to 22% for all three (section 6.5), but neither the difference in mode nor the held-out comparison in matched mode. Same runs as the paper, so not independent of it.
   - [[sources/small-search-agents-rollout-count]], table B, seed 42, and table A, the rows "all"
+  - [[sources/small-search-agents-paper]], section 6.5, "A caution for anyone comparing training curves across shapes"
 - conditions: One seed for the evaluation. At its best checkpoint exact match was still last, 0.301 against 0.313 and 0.322. Share of training attempts with full reward, steps 100 to 180, three seeds together: 0.165 for exact match, 0.177 for F1, 0.163 for F1 with floor; full F1 is an exact match up to word order. Qwen3.5-0.8B, GRPO, MuSiQue; compute of the runs in [[claims/reinforcement-learning#small-search-agent-settings]]. Paper of 2026-09, counted 2026-12-25.
 
 ## exact-match-reward-ties-three-groups-in-four

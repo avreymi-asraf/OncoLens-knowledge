@@ -241,3 +241,11 @@ An example prompt used for the Acute MI task is shown in Table 10. All examples
 
 F.3.4 Assessing Reasoning Quality via GPT-4o Evaluation
 To assess the quality of the generated reasoning chains beyond accuracy, we conduct a pairwise comparison between EHRMind-RLVR and EHRMind-SFT-RLVR using GPT-4o as a judge. For each example, we present GPT-4o with the same clinical input and prediction timestamp, along with reasoning chains and final predictions produced by two models. GPT-4o is then asked to evaluate which model provided a superior clinical reasoning process based on four criteria: relevance of evidence, causal and temporal reasoning, clinical plausibility, and explanation quality.
+
+[...]
+
+Table 2: Performance on Patient-Trial Matching. EHRMind-SFT-RLVR achieves the best overall and per-class performance. SFT provides essential task-specific domain knowledge, while RLVR further refines the model’s reasoning and decision boundaries.
+Model | Size | Overall | Per-Class F1 Score |
+BACC | Macro F1 | Kappa | Excluded | Irrelevant | Eligible |
+Zero-shot (w/ reasoning) |
+LLaMA-3 (11) | 3B | 26.43 | 1.36 | 1.59 | 41.59 | 29.29 | 4.12 |

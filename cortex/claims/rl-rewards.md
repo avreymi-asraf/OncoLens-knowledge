@@ -98,14 +98,14 @@ The radiology recipe's GRPO reward was 0.8 times the mean of precision and recal
 
 ## ehrmind-reward-is-right-or-nothing
 The released EHRMind reward pays 1.1 for a right answer in the asked form, 0 for a wrong one in that form and -2 for any answer that breaks the form, with no partial credit and no look at the reasoning.
-- status: draft
+- status: checked
 - basis: Our reading of the authors' code, which we did not run. The paper describes only a rule that checks the final answer and does not mention the penalty for form. No run with another reward is reported.
   - [[sources/ehrmind-reward-5831b41]], matching.py, medcalc.py and ehrshot.py, `compute_score` and `calculate_answer_score`; src/eval/utils.py, `check_correctness`
   - [[sources/ehrmind-paper]], section 2.2.1
 - conditions: The form is one pair of reasoning tags, then one pair of answer tags around JSON with the asked keys; for matching and diagnosis nothing may follow. Right means: a calculation inside the range the data give, or equal for whole numbers and dates; for matching and diagnosis both the number and the name of the label. Llama-3.2-3B-Instruct, GRPO, three tasks; results in [[claims/reinforcement-learning#ehrmind-rl-with-and-without-warm-up]], compute in [[claims/reinforcement-learning#ehrmind-settings]]. Paper of 2025-05, code of 2025-07.
 ## memreread-reward
 MemReread pays 1 for a final answer that matches and 0 otherwise, uses the number of rereadings only to rank attempts with the same outcome, fewer being better among right answers and more being better among wrong ones, and gives a further 5% weight to the words of the right answer that a reading step adds to the memory.
-- status: draft
+- status: checked
 - basis: The paper. What the released code does differently is our reading; we did not run it, and nothing shows that the paper's runs used exactly this code.
   - [[sources/memreread-paper]], section 3.2, equations 2 and 3; appendix B.3.1, equation 5; table 8, "Outcome Reward Weight"
   - [[sources/memreread-reward-b03cb3d]], `compute_1D_ReA_advantage`, `compute_action_rewards`, `gen_batch_output.batch['read_mask'] = decompose_mask`, `is_equiv`, and `try_progress`
@@ -128,7 +128,7 @@ Ranking attempts of equal outcome by their number of rereadings cut them from 2.
 - conditions: MemReread on Qwen3-4B, limit of 3 rereadings, ReA-GRPO against GRPO. Multi-hop: 2WikiMultiHopQA, average over eight lengths; the untrained agent used 2.92. So on the questions that need facts joined, the limit, and not the reward, set the cost. Compute: [[claims/reinforcement-learning#memreread-settings]]. Published 2026-05, version of 2026-10.
 ## small-search-agent-three-rewards
 The small search agent study compared three rewards on the final answer alone: exact match (1 or 0), word overlap with the right answer (token F1), and the same F1 with 0.1 for a well-formed answer that shares no word with the right one.
-- status: draft
+- status: checked
 - basis: The paper and the authors' code, which agree but for one case: the paper's equation 4 pays the F1 of an answer whose format is broken, and the code pays it nothing. That difference is our reading of the code, not reported by the authors.
   - [[sources/small-search-agents-paper]], section 4.2, equations 3 and 4
   - [[sources/reason-over-search-code-2b38642]], `compute_search_r1_reward` in the three reward files
@@ -136,7 +136,7 @@ The small search agent study compared three rewards on the final answer alone: e
 
 ## exact-match-reward-last-at-every-seed
 In that study the exact-match reward gave the lowest average exact match at each of three seeds, 0.271 on average against 0.305 for token F1 and 0.307 for F1 with a floor.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs, best checkpoint up to step 180. The authors themselves say that of the gaps only the 6.9 points at seed 44 is clearly larger than the effect of choosing checkpoints on the reported sets, and that a larger group might cure the problem as well as a denser reward.
   - [[sources/small-search-agents-paper]], table 1, "Three seeds are enough" and "Which F1 shape wins is seed-dependent" (section 6.2), and the paragraph on limitations (section 7)
 - conditions: Seeds 42, 43 and 44: exact match 0.301, 0.264, 0.249; F1 0.313, 0.283, 0.318; F1 with floor 0.322, 0.292, 0.308. The two F1 rewards cannot be told apart. The authors give p of 0.037, or 0.074 and 0.111 under stricter readings. With longer runs exact match was last at two of three seeds. The two seeds with the wider spread were scored in another mode than they were trained in: [[claims/rl-rewards#reward-ranking-unclear-in-training-mode]]. Qwen3.5-0.8B, GRPO, 5 attempts per question, MuSiQue, seven test sets; about 120 to 140 dollars per full pass. Published 2026-09.
@@ -150,7 +150,7 @@ Where that study can be read in the mode the model was trained in, with its thin
 
 ## exact-match-reward-ties-three-groups-in-four
 With an exact-match reward, 77% of the groups of 5 attempts by Qwen3.5-0.8B all got the same reward, which leaves GRPO nothing to learn from; with token F1 it was 53%, and adding a floor of 0.1 left it at 54%.
-- status: draft
+- status: checked
 - basis: Our count over the authors' published training attempts. The authors propose this as the cause of the weaker exact-match reward and say that they did not log it.
   - [[sources/small-search-agents-rollout-count]], table A, the rows "all"
   - [[sources/small-search-agents-paper]], "This subsection continues the discussion of C2" and the paragraph after it (section 6.3)

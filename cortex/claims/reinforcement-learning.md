@@ -209,7 +209,7 @@ On matching patients to trials, a 3B model trained with reinforcement learning a
 
 ## warm-up-changed-diagnosis-scores-little
 On predicting four diagnoses, a supervised warm-up on 304 to 402 examples changed the balanced accuracy reached by reinforcement learning by only -1.4 to +5.0 points, but kept the model's reasoning about two and a half to five and a half times as long.
-- status: draft
+- status: checked
 - basis: One preprint, one run per arm. The differences are our subtraction and the lengths our reading of a chart without numbers. The authors say the warm-up helped on three of the four; that holds for F1, and by balanced accuracy it is two.
   - [[sources/ehrmind-paper]], table 3, findings 1 to 3 of section 4.4, F.3.1 to F.3.3
   - [[sources/ehrmind-figures]], figures 3(a) and 3(b)
@@ -233,7 +233,7 @@ Reinforcement learning alone left a 3B model as ignorant of a drug conversion fa
 - conditions: Llama-3.2-3B-Instruct, GRPO, medical calculations. Over 1,024 wordings of the prompt the number was ranked first in none for the model trained with reinforcement learning alone and in all after the warm-up. On 100 test questions, those with both the fact and the answer right went from 0 to 48 with the warm-up; reinforcement learning alone is not in that count. Facts learned this way were met more often in the training explanations than those that were not (18.56 against 7.79 times). On questions whose formula was not in training, no arm passed 13.1%. Compute: [[claims/reinforcement-learning#ehrmind-settings]]. Revision of 2026-03.
 ## memreread-settings
 The MemReread recipe trained Qwen3-4B with a GRPO variant, without a supervised stage, on 8,192 HotpotQA questions with contexts of about 40,000 tokens, with 4 attempts on each of 64 questions per step at a learning rate of 1e-6, and converged in 80 to 120 steps: 40 hours on eight 80 GB A800 GPUs.
-- status: draft
+- status: checked
 - basis: The authors' paper and released script, which agree on batch, attempts and learning rate; the number of questions is from their released data file. That there was no supervised stage, and that all parameters are trained, is our reading of the script and code; the authors state neither. The passes over the data and the GPU-hours are our arithmetic.
   - [[sources/memreread-paper]], section 4.1, "Main Datasets"; appendix B.3.3 and table 8
   - [[sources/memreread-training-script-b03cb3d]], train_4B.sh, and the search for "lora"; ppo_trainer.yaml, `recursive`, for the lengths
@@ -242,7 +242,7 @@ The MemReread recipe trained Qwen3-4B with a GRPO variant, without a supervised 
 
 ## memreread-lifts-4b-on-multi-hop
 Trained this way, the MemReread agent on Qwen3-4B rose from 44.6% to 58.4% on questions that need facts joined across a long text (2WikiMultiHopQA), averaged over eight text lengths; the score still fell with length, from 70.3% at 8K tokens to 45.3% at 1M.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs, one run per setting as far as stated.
   - [[sources/memreread-paper]], table 2, rows "MemReread(Full)" and "w/o RL Training"; table 12; section 4.1, "Main Datasets"; appendix B.4, for the number of questions; table 1, for the other systems
   - [[sources/memreread-reward-b03cb3d]], eval_2wikimultihopqa_memreread.py, `item['judge']`, for the measure

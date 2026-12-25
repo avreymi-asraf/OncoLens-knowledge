@@ -1,7 +1,7 @@
 ---
 type: comparison
 status: developing
-updated: 2026-12-23
+updated: 2026-12-24
 aliases: [best small model, base model, model shortlist, which model to train]
 ---
 # Choosing a small base model
@@ -64,7 +64,7 @@ Another MoE model, **Ling-3.0-Tiny**, was in the study that trained four bases t
 
 Just over the limit the evidence in cancer care is stronger. Qwen3.5-35B-A3B scored above gpt-oss-20b in nasopharyngeal carcinoma ([[claims/extraction-training#npc-decision-quality-by-open-model]]), and clinicians accepted 96.5% of the results of an agent on Qwen3.6-35B-A3B, in a study by its builders ([[claims/extraction-training#qwen3-6-moe-agent-accepted-in-registry]]). Both store 36B parameters, and Qwen4-35B-A3B stores 56.8B ([[claims/extraction-training#qwen-moe-exceeds-30b]]). If the limit can move to 36B, Qwen3.6-35B-A3B would be our first MoE choice.
 
-For training, we would take an MoE model as a second step: plain GRPO on Qwen3-30B-A3B collapsed until it was corrected ([[claims/reinforcement-learning#moe-grpo-collapses-without-routing-replay]]), and one practitioner reports on X that GRPO on Inkling 2 Mini stayed flat at the usual learning rates ([[claims/reinforcement-learning#inkling-2-mini-needs-higher-learning-rate]]). The dense Qwen3.5-4B and 9B were trained for about 42 and 91 GPU-hours in one study on mathematics, over 16 and 24 steps ([[claims/reinforcement-learning#grpo-qwen3-5-4b-cost]], [[claims/reinforcement-learning#grpo-qwen3-5-9b-cost]]). More in [[pages/cost-of-rl-on-a-small-model]].
+For training, we would take an MoE model as a second step: plain GRPO on Qwen3-30B-A3B collapsed until it was corrected ([[claims/rl-cost-and-stability#moe-grpo-collapses-without-routing-replay]]), and one practitioner reports on X that GRPO on Inkling 2 Mini stayed flat at the usual learning rates ([[claims/rl-cost-and-stability#inkling-2-mini-needs-higher-learning-rate]]). The dense Qwen3.5-4B and 9B were trained for about 42 and 91 GPU-hours in one study on mathematics, over 16 and 24 steps ([[claims/rl-cost-and-stability#grpo-qwen3-5-4b-cost]], [[claims/rl-cost-and-stability#grpo-qwen3-5-9b-cost]]). More in [[pages/cost-of-rl-on-a-small-model]].
 
 ## Left out, and why
 
@@ -76,6 +76,8 @@ For training, we would take an MoE model as a second step: plain GRPO on Qwen3-3
 ## How much the choice matters
 
 Perhaps less than the comparison suggests. After fine-tuning on one short task that is not medical, fields from bank transaction strings, three bases of different families ended within 0.6 points of each other, though they began up to 14 apart ([[claims/extraction-training#fine-tuning-closes-gap-between-small-bases]]). Two bases that are not on the shortlist, Qwen2.5-3B and Qwen3-4B, tied on nodal and metastatic staging from CT reports, with labels made by keywords ([[claims/extraction-training#two-small-bases-tie-on-staging-after-lora]]). But bases do not always end level: Ling-3.0-Tiny ended 4 to 14 points below Qwen3.5-4B after the same training; where it stood before is not reported ([[claims/extraction-training#ling-3-tiny-moe-below-4b-after-extraction-training]]). In one run of each, the two that tied on staging parted sharply on one task, comparing a report with an earlier one ([[claims/extraction-training#bases-diverge-on-comparing-reports-over-time]]). If that repeats and carries over, the base matters most for judging change over time, which is what progression is, and a trial should measure that task by itself and not only an average.
+
+Size can count for more than an added stage of training. On labels from radiology reports a Qwen 7B, its version not stated, with supervised training alone scored above Qwen2.5-3B with supervised training and GRPO, on two of three sets by less than the noise ([[claims/reinforcement-learning#sft-on-7b-beat-sft-and-grpo-on-3b]]). Size does not settle it either: Qwen2.5-7B stalled in reinforcement learning on problems from which the newer Qwen3-4B kept learning ([[claims/rl-cost-and-stability#weak-model-stalls-on-problems-too-hard-for-it]]).
 
 A practical point favours Qwen3.5 too: many more models have been trained on it than on Gemma 4 ([[claims/extraction-training#community-trains-on-qwen3-5]]). That suggests tools and recipes are easier to find, not that the model is better.
 
@@ -100,3 +102,4 @@ One author who trained small models on hospital notes reports two lessons, from 
 
 ## Related
 - [[pages/cost-of-rl-on-a-small-model]]: what reinforcement learning on these models costs, and why to start at 4B.
+- [[pages/rl-recipes-that-worked-on-small-models]]: how published runs on small models were set up, and what they gained.

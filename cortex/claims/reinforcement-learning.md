@@ -1,37 +1,9 @@
 ---
 type: claims
 ---
-# Reinforcement learning for small models and agents
+# Reinforcement learning for small models and agents: recipes and results
 
-What reinforcement learning does to a small model, what it costs, and where it breaks.
-
-## grpo-qwen3-5-4b-cost
-GRPO on all parameters of Qwen3.5-4B took 16 steps and 41.57 GPU-hours to raise validation accuracy in mathematics from 49.20% to 91.47%.
-- status: checked
-- basis: One preprint, reporting its own runs; GRPO is the baseline there and not the authors' method.
-  - [[sources/copes-low-memory-rl]], table 1
-- conditions: Mathematics, prompt batch of 64, NVIDIA A100 GPU-hours on one server with eight of them. Published 2026-08, version of 2026-12.
-
-## lora-grpo-costs-more-than-full
-GRPO through LoRA reached nearly the same accuracy as full-parameter GRPO on Qwen3.5-4B (91.07% against 91.47%) at five times the cost: 218.41 GPU-hours against 41.57.
-- status: checked
-- basis: One preprint, reporting its own runs; GRPO is the baseline there and not the authors' method.
-  - [[sources/copes-low-memory-rl]], table 1, table 5, and the memory accounting
-- conditions: Mathematics, prompt batch of 64, NVIDIA A100 GPU-hours on one server with eight of them. Published 2026-08, version of 2026-12. LoRA of rank 32, 64 steps against 16; after an equal 16 steps it had reached 73.60% for 54.60 GPU-hours. At 9B and an equal 24 steps the LoRA run was cheaper (80.16 against 91.20) and lower on all five benchmarks.
-
-## grpo-at-128k-needs-8x48gb
-With a context limit of 128K tokens, GRPO on Qwen3.5-4B, with or without LoRA, ran only on eight 48 GB GPUs and failed on four.
-- status: checked
-- basis: One preprint, reporting its own runs; GRPO is the baseline there and not the authors' method.
-  - [[sources/copes-low-memory-rl]], table 2 and "Feasibility across Hardware Configurations"
-- conditions: Memory optimizations of the frameworks on. Tried: 1x24, 1x48, 4x48 and 8x48 GB. Published 2026-08, version of 2026-12.
-
-## evolution-strategies-train-4b-on-one-gpu
-An evolution strategy without backpropagation (CoPES) can train Qwen3.5-4B on a single 24 GB GPU, and on a larger server it reached 88.00% validation accuracy in 37.52 GPU-hours, against 91.47% in 41.57 for full-parameter GRPO.
-- status: checked
-- basis: One preprint by the authors of the method, who are the interested party.
-  - [[sources/copes-low-memory-rl]], table 1, table 2 and the text on matched GPU-hours
-- conditions: Mathematics, prompt batch of 64, NVIDIA A100 GPU-hours on one server with eight of them. Published 2026-08, version of 2026-12. The run on 24 GB was a test of feasibility at a 128K context limit; its accuracy and time are not given.
+How published runs were set up, what went before the reinforcement learning, and what it gained against which baseline. Rewards are in [[claims/rl-rewards]]; cost, memory and stability in [[claims/rl-cost-and-stability]].
 
 ## grpo-lifts-qwen3-5-4b-on-multi-hop-qa
 GRPO raised the exact-match score of Qwen3.5-4B on multi-hop questions from 12.23 to 52.16 on 2Wiki and from 6.89 to 23.07 on MuSiQue.
@@ -39,27 +11,6 @@ GRPO raised the exact-match score of Qwen3.5-4B on multi-hop questions from 12.2
 - basis: One preprint, reporting its own runs; GRPO is the baseline there and not the authors' method.
   - [[sources/copes-low-memory-rl]], table 6
 - conditions: 48 steps, full-parameter GRPO; the cost of this run is not reported in the part read. Exact match also rewards learning the answer format: the more lenient accuracy rose from 44.31 to 60.95 on 2Wiki and only from 25.07 to 29.89 on MuSiQue. Published 2026-08, version of 2026-12.
-
-## search-agent-9b-training-cost
-Training Qwen3.5-9B into a deep search agent took about 240 GPU-hours of supervised fine-tuning and about 1,536 of reinforcement learning.
-- status: checked
-- basis: One preprint, reporting its own recipe.
-  - [[sources/glasseek]], abstract, appendix C and table 4
-- conditions: Reinforcement learning with a variant of GSPO, 100 steps, 16 prompts by 8 rollouts, 32 GPUs for about 48 hours; the GPU model is not named in the part read. Web search, not patient records. Published 2026-10.
-
-## moe-grpo-collapses-without-routing-replay
-GRPO on Qwen3-30B-A3B collapsed within 60 to 120 steps in all three training configurations, and did not collapse when the expert choices made in generation were replayed in training (R3).
-- status: checked
-- basis: One preprint by the authors of the fix, reporting their own runs.
-  - [[sources/rollout-routing-replay]], table 1, column "Crash Step"
-- conditions: Mathematics; compute not reported in the part read. Two other remedies also avoided collapse in one configuration each: GSPO in place of GRPO, and a correction by importance sampling (TIS), which failed in another. Published 2025-10, version of 2026-11.
-
-## moe-training-generation-mismatch
-The gap between the probabilities seen in training and in generation was more than twice as large in the mixture-of-experts Qwen3-30B-A3B as in the dense Qwen3-8B (estimated KL divergence 1.535e-3 against 6.4e-4).
-- status: checked
-- basis: One preprint by the authors of a fix for it.
-  - [[sources/rollout-routing-replay]], the KL estimate
-- conditions: Same tokens scored by the generation engine (SGLang) and the training engine (Megatron), on mathematics. Published 2025-10, version of 2026-11.
 
 ## grpo-teaches-350m-structure
 GRPO on a separate training split raised the share of structurally correct outputs of LFM2.5-350M from 21.10% to 44.90%, above Qwen3.5-4B as released, at 36.25%.
@@ -75,47 +26,12 @@ NVIDIA reports that further training of Gemma 4 E4B with GRPO, over environments
   - [[sources/nemotron-3-5-bolt-e4b-card]], benchmark table, columns 1 and 2, and "Training Methodology"
 - conditions: bf16 weights, reasoning on. The amount of training, the compute and the time are not reported. Card of 2026-10.
 
-## grpo-memory-grows-with-context
-By its authors' accounting, GRPO on Qwen3.5-4B needs 69.44 GiB for fixed states with all parameters and 18.55 GiB with LoRA, and in both cases about 3 GiB more for every 1,000 tokens of context.
-- status: checked
-- basis: One preprint; a theoretical accounting, not a measurement, that leaves out the savings frameworks offer.
-  - [[sources/copes-low-memory-rl]], memory accounting and table S3
-- conditions: LoRA of rank 32, full-precision training weights; gradient checkpointing and offloading not counted, nor the generation engine. Published 2026-08, version of 2026-12.
-
-## grpo-qwen3-5-9b-cost
-GRPO on all parameters of Qwen3.5-9B took 24 steps and 91.20 GPU-hours in mathematics, and raised its score on MATH-Test from 81.24 to 94.91.
-- status: checked
-- basis: One preprint, reporting its own runs; GRPO is the baseline there and not the authors' method.
-  - [[sources/copes-low-memory-rl]], table 5
-- conditions: Mathematics, prompt batch of 64, NVIDIA A100 GPU-hours on one server with eight of them. Published 2026-08, version of 2026-12.
-
 ## rl-lifts-qwen3-5-on-healthbench
 Reinforcement learning on medical rubrics raised Qwen3.5-4B from 43.7 to 69.2 and Qwen3.5-9B from 48.5 to 72.1 on HealthBench.
 - status: checked
 - basis: The report of a company that sells such training, on its own runs.
   - [[sources/goaly-healthbench-rl]], "Evaluation and results"
 - conditions: All 5,000 conversations, graded by GPT-4.1. The training prompts came with rubrics in the format of the benchmark. Advice in conversation, not extraction; on the theme of clinical data tasks the gains were 18.9 and 9.8. Compute is not reported. Published 2026-12.
-
-## rubric-reward-alone-collapsed-4b
-With the rubric reward alone, Qwen3.5-4B collapsed in training: its validation score fell to 12.6 at step 1,000, where it reached 68.6 once answers that leaked planning notes got no reward and the rubric was fitted to the reader.
-- status: checked
-- basis: The report of a company that sells such training, on its own runs.
-  - [[sources/goaly-healthbench-rl]], "Training Qwen3.5 with async RL on medical rubrics"
-- conditions: 500 held-out conversations graded by GPT-4.1; the source does not say from which set. With the first of the two changes alone it was 43.3. In the first run 385 of 500 answers never finished. Published 2026-12.
-
-## pass-fail-reward-leaves-most-prompts-dead
-With a pass-or-fail reward and 8 attempts per question, only 36% of medical questions gave Qwen3.5-4B any difference between attempts to learn from; partial credit raised that to 70%, and 16 attempts only to 45%.
-- status: checked
-- basis: An article on X by the founder of a company that builds training tasks, reporting their own runs.
-  - [[sources/iofold-rl-run-failures]], mirage 1
-- conditions: 240 questions of HealthBench Professional; penalties could take the partial credit below zero. Published 2026-12.
-
-## partial-credit-rewards-failing-answers
-Partial credit also put 13.8% of the failing answers of Qwen3.5-4B above their group's average, so that GRPO would reward them; counting side points only after the main decision was right cut that to 6.8%.
-- status: checked
-- basis: An article on X by the founder of a company that builds training tasks, reporting their own measurement.
-  - [[sources/iofold-rl-run-failures]], mirage 2
-- conditions: Groups of 16 attempts with both passes and failures, HealthBench Professional. Published 2026-12.
 
 ## final-answer-only-tuning-breaks-navigation
 Supervised fine-tuning on only the last call of multi-turn runs lowered the loss by 97% and the valid plans on new tasks from 15 of 16 to 0 of 16: 13 of the 16 attempts submitted before reading any record.
@@ -124,13 +40,6 @@ Supervised fine-tuning on only the last call of multi-turn runs lowered the loss
   - [[sources/iofold-rl-run-failures]], mirage 4
 - conditions: 16 attempts; the model of this run is not named. Published 2026-12.
 
-## inkling-2-mini-needs-higher-learning-rate
-GRPO with LoRA on Inkling 2 Mini stayed flat for 28 steps at learning rates of 5e-6 to 3.5e-5, where only about half the tokens moved the way the reward asked; at 3e-4 it was 74%.
-- status: checked
-- basis: An article on X by the founder of a company that builds training tasks, reporting their own runs.
-  - [[sources/iofold-rl-run-failures]], mirage 5
-- conditions: Private science environments. The 74% is a probe of one update, not a training result; a gain on new tasks (16.1% to 35.5% passed) is reported only for the much larger Inkling 2 Small. The author puts it down to noise from expert routing. Published 2026-12.
-
 ## rl-and-distillation-add-3-points-in-extraction
 Reinforcement learning on extraction quality, followed by distillation from a 27B teacher, raised eight trained models, on Qwen3.5-4B and Ling-3.0-Tiny, by 3.2 points on average over joint supervised training, and left them on average 0.85 below supervised training on extraction alone.
 - status: checked
@@ -138,9 +47,129 @@ Reinforcement learning on extraction quality, followed by distillation from a 27
   - [[sources/lingdt-extract-paper]], section 4.4 and table 3
 - conditions: Four set-ups on each model. Joint training had first cost these models 4.1 points. On the 4B the gain was 2.3 points, ending 0.5 above extraction-only training; on Ling 4.2, ending 2.2 below. Three of the eight ended above extraction-only training. The share of reinforcement learning alone, its algorithm and its cost are not in the part stored. Macro-F1 on ten non-medical sets, on which the best model of each run was also chosen. Published 2026-12.
 
-## choice-rl-on-4b-for-42-dollars
-One person reports training Qwen3.5-4B as a judgment model, which picks among answers, with a reinforcement learning method called RLCD on 32,000 questions in 9 GPU-hours, for about 42 dollars.
+## art-e-lifts-14b-above-o3
+GRPO raised Qwen2.5-14B-Instruct from 40 to 96 correct answers on 100 questions about emails in mailboxes not seen in training, where the best prompted model, o3, got 90.
 - status: checked
-- basis: A thread on X about their own run, read in machine translation.
-  - [[sources/astrohan-rlcd-post]], first and second post
-- conditions: LoRA of rank 8, 3 seeds; whether the 9 hours cover all three is not said. The post says it tied with Jev, the model it imitates, on 120 questions; no score before training is given in the two posts read. Not medical; neither code nor data were seen. Posted 2026-09.
+- basis: The company that makes the training library, reporting its own run. That 96 is the peak is our comparison of two of its charts, not pointed out by it.
+  - [[sources/art-e-blog-charts]], accuracy-comparison and accuracy-training-progress
+  - [[sources/art-e-blog]], "Monitoring Training" and "Define the Environment"
+  - [[sources/art-e-data-and-tools-0d5b02b]], train.py and benchmark.py, `split="test"`, for the validation questions coming from the test set
+  - [[sources/art-e-reward-0d5b02b]], `determine_if_answer_is_correct`
+  - [[sources/art-e-training-config-0d5b02b]], `base_model="Qwen/Qwen2.5-14B-Instruct"`, for the exact model
+  - [[sources/art-e-ruler-convergence-chart]], "Manual RL", for the course of the run after step 505
+- conditions: ART-E, an agent that searches and opens emails one at a time, up to 10 turns; synthetic questions on Enron emails, correctness judged by a language model. 96 is the highest point, at step 505: the run went on and ended at about 93 near step 750. The same 100 questions chose that point and gave the result. Cost: [[claims/rl-cost-and-stability#art-e-cost]]. Published 2025-04.
+
+## art-e-settings
+The published ART-E run trained a LoRA of rank 8 on a 4-bit Qwen2.5-14B-Instruct with GRPO, at a learning rate of 1.2e-5 and 4 attempts on each of 12 questions per step, over about 4,000 questions, with no supervised stage before.
+- status: checked
+- basis: The authors' post, their configuration at the commit before it, and the configuration file of the released model. The 4,000 is from the configuration, the LoRA from the model's file. That there was no supervised stage is our reading: neither the post nor the code has one.
+  - [[sources/art-e-blog]], the numbered training loop and "Costs"
+  - [[sources/art-e-training-config-0d5b02b]], agent_002, agent_005 and agent_008, the training loop, and src/art/dev/model.py
+  - [[sources/art-e-008-adapter-config]], "r", "lora_alpha", "base_model_name_or_path"
+  - [[sources/art-e-blog-charts]], art-e-accuracy-training-progress, for step 505
+  - [[sources/art-e-data-and-tools-0d5b02b]], local_email_db.py, email_search_tools.py and project_types.py, for the limits of the environment
+- conditions: One H100. The best score came at step 505, by our arithmetic about 1.5 passes over the questions and 24,000 attempts. The agent's context was kept short: at most 10 turns, a generation limit of 2,048 tokens, a search returns at most 10 short snippets, and emails above 5,000 characters are left out. No comparison is reported with a supervised start, another rank, full training or longer context. 2025-04.
+
+## art-e-questions-are-synthetic
+The ART-E training questions were written by GPT-4.1, which was given 20 emails at a time and asked for questions, answers and the emails that hold them.
+- status: checked
+- basis: The authors' post, and the generation script, which agrees on the model and the batches of 20.
+  - [[sources/art-e-blog]], first passage, and footnote 1
+  - [[sources/art-e-data-and-tools-0d5b02b]], generate_synthetic_question_data.py
+- conditions: Enron emails; 20 mailboxes for training and 8 others for testing. The model also scored how realistic each question was, for filtering. The cost of generation is not reported. 2025-04.
+
+## art-e-asks-only-single-email-questions
+ART-E was trained and tested only on questions whose answer sits in one email, so it does not show that the recipe works when facts must be combined across documents.
+- status: checked
+- basis: Our reading of the code, not mentioned by the authors: the loader by default drops every question that names more than one source email, and the calls that load the training and the validation questions leave that default in place.
+  - [[sources/art-e-data-and-tools-0d5b02b]], query_iterators.py, `max_messages`; the calls in train.py and benchmark.py
+- conditions: Qwen2.5-14B with GRPO, one day on one H100. The question generator could name several emails. 2025-04.
+
+## demyagent-grpo-doubles-a-tool-using-4b
+In 450 steps of GRPO-TCR, a GRPO variant, a tool-using Qwen3-4B that had first been fine-tuned on 3,000 recorded trajectories rose from 33.23% to 70.93% on AIME 2024 and from 29.79% to 68.13% on AIME 2025.
+- status: checked
+- basis: One preprint, reporting its own run. The text of its section 4.1 names the two starting scores in the reverse order; table 1 shows which belongs to which year.
+  - [[sources/demyagent-paper]], section 4.1, "Result", and table 1, column "w/ real trajectory"
+  - [[sources/open-agentrl-scripts-3aca69b]], `val_files` and `test_freq=10`, for the evaluation on AIME during training
+- conditions: Qwen3-4B-Instruct-2507 with a code interpreter; competition mathematics, average of 32 attempts per problem. About 30,000 training problems in mathematics, science and code; 450 steps of 64 problems are about one pass over them (our arithmetic). The paper states 3 epochs. How the checkpoint was chosen is not said, and the released script evaluates on AIME during training. Cost: [[claims/rl-cost-and-stability#demyagent-rl-cost]]. Published 2025-10.
+
+## demyagent-gain-over-the-untooled-base
+Against its own base model answering without tools, the released DemyAgent-4B gained 9.3 points on AIME 2024, 22.6 on AIME 2025 and 6.5 on GPQA-Diamond, and lost 8.3 on LiveCodeBench-v6.
+- status: checked
+- basis: One preprint's table; the subtraction is ours, and the authors do not discuss the loss. The base's scores without tools are partly the authors' own evaluation and partly taken from elsewhere.
+  - [[sources/demyagent-paper]], table 2, rows "Qwen3-4B-Instruct-2507" under self-contained reasoning and "DemyAgent-4B (Ours)"
+- conditions: Qwen3-4B-Instruct-2507: 63.3, 47.4, 52.0 and 35.1 without tools, against 72.6, 70.0, 58.5 and 26.8 after supervised fine-tuning and GRPO-TCR with a code interpreter. Given the tool before any training, the base scored only 17.9, 16.3, 44.3 and 23.0, so against that baseline the gains look much larger. Published 2025-10.
+
+## demyagent-released-rl-settings
+The released script of the DemyAgent recipe trains all parameters of the 4B model at a learning rate of 1e-6, on 64 problems with 16 attempts each per step, up to 16 turns and 20,480 response tokens per attempt, with no KL penalty.
+- status: checked
+- basis: The authors' code, first-hand. That all parameters are trained is our reading of the code: the script does not set LoRA and the framework's default is off; the authors do not state it.
+  - [[sources/open-agentrl-scripts-3aca69b]], `grpo_tcr_qwen3_4b.sh`, and the `lora_rank` defaults
+- conditions: GRPO with a token-level loss, clipped at 0.2 below and 0.28 above, and a penalty for answers in the last 4,096 tokens of the limit; one node with eight GPUs. The script is not proof of the settings of the released model, for which the paper gives an upper clip of 0.315. Commit 3aca69b, 2025-10-14.
+
+## real-trajectories-beat-stitched-in-sft
+Fine-tuned on trajectories that a stronger model really produced with the tool, Qwen3-4B scored 29.79% on AIME 2025, against 3.65% when fine-tuned on reasoning texts into which tool calls had been inserted afterwards.
+- status: checked
+- basis: One preprint, reporting its own runs; the real set is the authors' own.
+  - [[sources/demyagent-paper]], section 3.1 and table 1; appendix A.3 for how the set was built
+- conditions: Before any reinforcement learning; Qwen3-4B-Instruct-2507, average of 32 attempts, with a code interpreter. On AIME 2024 33.23% against 4.38%; for Qwen2.5-7B 18.24% against 5.21% on AIME 2025. The real set: 3,000 trajectories by Qwen3-Coder-30B-A3B, two thirds of them picked by a reward model that scores reasoning. The two sets also differ in their problems. Published 2025-10.
+
+## thinking-model-drops-its-tools-under-rl
+Trained with GRPO directly, Qwen3-4B-Thinking-2507 hardly called its tool from the start, and its tool calls fell towards zero as training went on; supervised fine-tuning on tool trajectories first prevented this, and the model then ended only level with the instruct version.
+- status: checked
+- basis: One preprint, reporting its own runs, shown in figures with no numbers in the text.
+  - [[sources/demyagent-paper]], section 5.2, "Setup" and "Result", and section 5.3, "Result"
+- conditions: GRPO-TCR with a code interpreter, on reasoning problems a model can also solve without the tool; the authors say that such models could actively use tools, such as search engines, on tasks that need knowledge they lack, and report no test of it here. Run on 8 Tesla A100 80GB GPUs (appendix A.1); wall-clock time and cost not reported. Published 2025-10.
+
+## grpo-after-sft-lifts-radiology-labels
+GRPO on the same 2,000 chest X-ray reports already used for supervised fine-tuning raised micro-F1 on disease labels in eight of nine comparisons, by about 4 points on average, with the largest gain for Qwen2.5-3B on MIMIC-CXR (0.644 to 0.729).
+- status: checked
+- basis: One peer-reviewed paper, reporting its own runs. The average is our calculation from its table; the remark on the prompt is our reading, not the authors'.
+  - [[sources/radiology-sft-grpo]], table S2, "Micro F1", and "Main Text", paragraph on figure 2; "Stage 1" and "Stage 2" for the two prompts; "Experiment settings" for the configurations
+- conditions: Qwen2.5-3B, Phi-3-mini and LLaMA 3.1-8B, each on MIMIC-CXR (100 reports), NIH-CXR (50) and MIDRC (50), annotated by radiologists; 13 findings, reports in English; majority vote of five answers at every stage. The gains run from -0.9 to 8.5 points, and the 95% intervals of the two stages overlap in eight of the nine. GRPO trained on the prompt used at inference, which holds a worked example, and the supervised stage on one without it, so part of the gain may come from the prompt. GRPO without a supervised stage was not tried. The number of patients, GPU-hours and seeds are not reported. Published 2026-04.
+
+## radiology-grpo-gain-is-recall
+In the same runs GRPO raised recall in all nine comparisons and lowered precision in six of them.
+- status: checked
+- basis: Our count from the paper's table; for per-disease results on MIMIC-CXR, the authors say that the micro-F1 gain across nearly all diseases is primarily driven by higher recall.
+  - [[sources/radiology-sft-grpo]], table S2, "Micro precision" and "Micro recall"
+  - [[sources/radiology-sft-grpo]], "Main Text", the paragraph on per-disease accuracy (table 3)
+- conditions: GRPO after supervised fine-tuning against supervised fine-tuning alone; Qwen2.5-3B, Phi-3-mini, LLaMA 3.1-8B; three sets of 50 to 100 chest X-ray reports in English, majority vote of five. The reward averages precision and recall. Compute time and cost not reported. Published 2026-04.
+
+## grpo-gain-on-llama-needed-voting
+On MIMIC-CXR, single answers of LLaMA 3.1-8B were no better after GRPO than after supervised fine-tuning (mean micro-F1 0.740 against 0.752); its reported gain (0.783 to 0.826) appears only after a majority vote of five answers.
+- status: checked
+- basis: One paper's own numbers, put side by side by us; the authors do not remark on it. They say that answers become more diverse after GRPO and that voting uses this, without a measurement in the part we read.
+  - [[sources/radiology-sft-grpo]], table S1, column "Average", F1
+  - [[sources/radiology-sft-grpo]], table S2, "Micro F1", MIMIC, Llama
+- conditions: 100 chest X-ray reports in English, 13 findings, temperature 0.1. Single answers of Qwen2.5-3B and Phi-3-mini did gain (0.651 to 0.700 and 0.570 to 0.695). The paper reports LoRA in GRPO for LLaMA and not for the other two (our reading: all parameters), so the cause cannot be told apart. Compute time and cost not reported. Published 2026-04.
+
+## radiology-grpo-eight-attempts-one-report-per-step
+The published GRPO script of the radiology recipe samples 8 attempts of at most 256 tokens per report, 4 per GPU, which on the two GPUs the paper names comes to one report per step and about 2,000 steps for one pass over its 2,000 reports.
+- status: checked
+- basis: The attempts and lengths are in the authors' script; the paper gives neither. The report per step and the number of steps are our calculation from the way the TRL library builds its batches, assuming its version 0.16.0.
+  - [[sources/radiology-sft-grpo-code]], training/grpo.py, `GRPOConfig` and `LoraConfig`
+  - [[sources/radiology-sft-grpo]], "Implementation details", for the GPUs, the learning rate, the one epoch and LoRA
+  - [[sources/trl-grpo-v0-16]], `_get_train_sampler`, `RepeatRandomSampler.__len__` and the batch check
+- conditions: Learning rate 1e-6, one epoch. LLaMA 3.1-8B went through LoRA of rank 16; for Qwen2.5-3B and Phi-3-mini the paper gives two A100 GPUs and mentions no LoRA, which we read as all parameters. GPU-hours and cost not reported. Code of 2025-09 to 2025-12, paper of 2026-04.
+
+## label-only-sft-erased-llama-explanations
+After supervised fine-tuning on answers whose explanation field was left empty, LLaMA 3.1-8B gave no explanations at all (reasoning recall 0.000 on three sets), while Qwen2.5-3B and Phi-3-mini kept theirs; GRPO brought LLaMA's back to between 0.567 and 0.798.
+- status: checked
+- basis: One paper, reporting its own runs, scored by GPT-4o. That the empty field taught the silence is our reading; the authors call it catastrophic forgetting. The authors also speak of losses in the two smaller models: there it was not this measure that fell but the other one, the share of predicted diseases that the explanation covers, in three of the six comparisons.
+  - [[sources/radiology-sft-grpo]], table S3, "Reasoning recall", Llama, Qwen-3B and Phi3; "Stage 1: Supervised Fine-Tuning (SFT) on disease labels"; "Main Text", paragraph on figure 3
+- conditions: Reasoning recall is the share of the true diseases that the explanation mentions, not whether it is faithful; in the two smaller models it rose in all six comparisons with the untrained model. Chest X-ray reports in English, sets of 100, 50 and 50. The GRPO prompt held a worked example of an explanation and the supervised prompt did not. Compute time and cost not reported. Published 2026-04.
+
+## 200-explained-reports-rival-grpo
+After the same supervised stage, more supervised training on 200 reports with explanations written by GPT-4o gave a higher micro-F1 than GRPO on 2,000 reports in four of nine comparisons, and a lower one in five.
+- status: checked
+- basis: Our count from one paper's table; the authors write that GRPO is generally better at the labels and the explained reports better at reasoning.
+  - [[sources/radiology-sft-grpo]], table S5, "F1", and the paragraph on figure 4; figure 4, read by us from the picture, for Phi-3 on MIDRC
+- conditions: Qwen2.5-3B, Phi-3-mini, LLaMA 3.1-8B; sets of 100, 50 and 50 chest X-ray reports in English. GRPO won on all three models on MIMIC-CXR, the source of the training reports; the four losses are on NIH-CXR and MIDRC. One of the four, Phi-3 on MIDRC, is reversed in the paper's figure 4. Compute time and cost of neither are reported. Published 2026-04.
+
+## sft-on-7b-beat-sft-and-grpo-on-3b
+Qwen-7B (the paper does not state its version) with supervised fine-tuning alone scored above Qwen2.5-3B with supervised fine-tuning and GRPO on all three sets of chest X-ray reports (micro-F1 0.749, 0.830 and 0.938 against 0.729, 0.824 and 0.661).
+- status: checked
+- basis: One paper's own numbers, put side by side by us; the authors compare the two sizes only after GRPO.
+  - [[sources/radiology-sft-grpo]], table S2, "Micro F1", Qwen-3B and Qwen-7B; "Implementation details"; "Inference with majority voting" for the five-answer vote; the paragraph "To assess the impact of model scale" for the authors' own comparison
+- conditions: MIMIC-CXR (100 reports), NIH-CXR (50), MIDRC (50), in English. All scores are majority votes of five answers. The first two differences are far inside the 95% intervals. GRPO added 3.9, 1.1 and -0.3 points to the 7B. The 7B's supervised stage was on all parameters on one A100; how its GRPO stage was run (LoRA or all parameters, GPUs) is not reported, nor the compute time and cost. Published 2026-04.

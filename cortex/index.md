@@ -8,8 +8,11 @@
 
 ## Reinforcement learning for small models and agents
 The focus: reinforcement learning that works well on a small model, cheaply and quickly.
-- Claims: [[claims/reinforcement-learning]]
-- [[pages/cost-of-rl-on-a-small-model]]: GPU-hours and memory of published runs on 4B to 30B models, what breaks in a mixture of experts, and how a run can fail without showing it.
+- Claims: [[claims/reinforcement-learning]]: how published runs were set up and what they gained.
+- Claims: [[claims/rl-rewards]]: what was paid for, what was gamed, where the code differed.
+- Claims: [[claims/rl-cost-and-stability]]: GPU-hours, memory, and what makes a run stall or collapse.
+- [[pages/rl-recipes-that-worked-on-small-models]]: the recipes in one table, what went wrong in them, and what they suggest for us.
+- [[pages/cost-of-rl-on-a-small-model]]: GPU-hours and memory of published runs on 4B to 30B models, what makes a run stall or collapse, and what the training buys over supervised training.
 
 ## Cancer progression: staging, response, course of disease
 Nothing yet.
@@ -20,5 +23,6 @@ Nothing yet.
 ## Open questions
 - [[questions/which-small-base-wins-after-training]]: narrowed to a shortlist; needs a trial on the task itself.
 - [[questions/how-small-models-read-hebrew-records]]: no clinical evidence found.
+- [[questions/which-rl-recipes-worked-on-small-models]]: narrowed; round 1 of 2026-12-24 collected three recipes, more rounds to come.
 
 The research questions the cortex serves are in [[profile]].

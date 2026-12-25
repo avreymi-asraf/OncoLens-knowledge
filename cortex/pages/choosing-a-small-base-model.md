@@ -1,7 +1,7 @@
 ---
 type: comparison
 status: developing
-updated: 2026-12-24
+updated: 2026-12-25
 aliases: [best small model, base model, model shortlist, which model to train]
 ---
 # Choosing a small base model
@@ -69,7 +69,7 @@ For training, we would take an MoE model as a second step: plain GRPO on Qwen3-3
 ## Left out, and why
 
 - **gpt-oss-20b**: it scored above Qwen3-30B-A3B and Qwen3-8B on decisions in nasopharyngeal carcinoma and followed an output structure well in one vendor's benchmark ([[claims/extraction-training#qwen3-5-4b-weak-at-free-schema-following]]), but scored lower than both on Evidence Grounding, one of the measures of the same study ([[claims/extraction-training#gpt-oss-20b-weak-at-grounding-in-npc]]). In another study it came last of 21 models in correct extracted values and gave unparseable output in 13% of records, yet it did well in another run of the same benchmark ([[claims/extraction-training#gpt-oss-20b-last-in-schema-extraction]]). Its long-context score is the reason that weighs most here.
-- **Qwen3.5-2B**, for navigation: it lost some 30 points when it had to ask for the information instead of receiving it, without any training and on cases that were not the same ([[claims/extraction-training#2b-model-fails-when-it-must-navigate]]). For short, fixed fields even a 0.8B model came close to the 4B after training, on bank transaction strings ([[claims/extraction-training#sub-1b-model-nearly-enough-for-short-extraction]]), so a very small model may serve as a cheap test bed.
+- **Qwen3.5-2B**, for navigation: it lost some 30 points when it had to ask for the information instead of receiving it, without any training and on cases that were not the same ([[claims/extraction-training#2b-model-fails-when-it-must-navigate]]). For short, fixed fields even a 0.8B model came close to the 4B after training, on bank transaction strings ([[claims/extraction-training#sub-1b-model-nearly-enough-for-short-extraction]]), so a very small model may serve as a cheap test bed. For joining facts it may be too small: a Qwen3.5-0.8B trained by reinforcement learning to search got at most 0.161 exact match on questions that need linked facts, though no larger model was trained the same way, so size and method cannot be told apart ([[claims/reinforcement-learning#small-search-agent-gain]]).
 - **Gemma 4 12B**: its vendor reports long-context recall on the level of the 26B ([[claims/extraction-training#gemma-4-sizes-differ-in-long-context]]), but in one document extraction benchmark it scored below the smaller E4B. A company that built extraction models on both reports the 12B one 3 points above the E4B one ([[claims/extraction-training#larger-gemma-4-better-after-extraction-training]]), so it is the one to add if E4B wins the trial and more memory is available. No clinical result for it was found.
 - **Nanbeige4.2-3B and LFM2.5-2.6B**: an independent tester scored both level with Qwen3.5-9B on general benchmarks, under a limit on length that hurts the 9B; LFM2.5-2.6B owes its place to declining to answer more often ([[claims/extraction-training#3b-models-level-with-qwen3-5-9b-on-general-tests]]). We found no result for either on extraction or medical text.
 

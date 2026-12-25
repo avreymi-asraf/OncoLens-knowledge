@@ -231,3 +231,43 @@ Reinforcement learning alone left a 3B model as ignorant of a drug conversion fa
   - [[sources/ehrmind-revision-2026-03]], "Teacher-forced probing", table 10, section 3.4 with table 2, and the passage on the training explanations
   - [[sources/ehrmind-figures]], figure 1, "unseen"
 - conditions: Llama-3.2-3B-Instruct, GRPO, medical calculations. Over 1,024 wordings of the prompt the number was ranked first in none for the model trained with reinforcement learning alone and in all after the warm-up. On 100 test questions, those with both the fact and the answer right went from 0 to 48 with the warm-up; reinforcement learning alone is not in that count. Facts learned this way were met more often in the training explanations than those that were not (18.56 against 7.79 times). On questions whose formula was not in training, no arm passed 13.1%. Compute: [[claims/reinforcement-learning#ehrmind-settings]]. Revision of 2026-03.
+## memreread-settings
+The MemReread recipe trained Qwen3-4B with a GRPO variant, without a supervised stage, on 8,192 HotpotQA questions with contexts of about 40,000 tokens, with 4 attempts on each of 64 questions per step at a learning rate of 1e-6, and converged in 80 to 120 steps: 40 hours on eight 80 GB A800 GPUs.
+- status: draft
+- basis: The authors' paper and released script, which agree on batch, attempts and learning rate; the number of questions is from their released data file. That there was no supervised stage, and that all parameters are trained, is our reading of the script and code; the authors state neither. The passes over the data and the GPU-hours are our arithmetic.
+  - [[sources/memreread-paper]], section 4.1, "Main Datasets"; appendix B.3.3 and table 8
+  - [[sources/memreread-training-script-b03cb3d]], train_4B.sh, and the search for "lora"; ppo_trainer.yaml, `recursive`, for the lengths
+  - [[sources/memreread-training-data]], split "train"
+- conditions: An agent that reads a text in chunks of 5,000 tokens, at most 8 in training, and rewrites a memory of at most 1,024 tokens after each; it may then ask itself a sub-question and read the whole text again for it, at most twice in training. It never sees the whole text at once. 80 to 120 steps are 5,120 to 7,680 questions, less than one pass over the data; 40 hours on eight GPUs are 320 GPU-hours. A 1.7B took 20 hours. The paper gives a clip ratio of 0.02 and the script 0.20. Published 2026-05, version of 2026-10; code of 2026-05.
+
+## memreread-lifts-4b-on-multi-hop
+Trained this way, the MemReread agent on Qwen3-4B rose from 44.6% to 58.4% on questions that need facts joined across a long text (2WikiMultiHopQA), averaged over eight text lengths; the score still fell with length, from 70.3% at 8K tokens to 45.3% at 1M.
+- status: draft
+- basis: One preprint, reporting its own runs, one run per setting as far as stated.
+  - [[sources/memreread-paper]], table 2, rows "MemReread(Full)" and "w/o RL Training"; table 12; section 4.1, "Main Datasets"; appendix B.4, for the number of questions; table 1, for the other systems
+  - [[sources/memreread-reward-b03cb3d]], eval_2wikimultihopqa_memreread.py, `item['judge']`, for the measure
+- conditions: The same agent before and after training, up to 3 rereadings, 128 questions per length. Trained on texts of about 40K tokens from another question set, HotpotQA. The two agents it is compared with, also trained with reinforcement learning, reached 44.6% (MemAgent, one pass) and 46.3% (ReMemR1, which searches its old memories). An answer counts when it contains the right one. Encyclopedia passages in English, not records. Cost: [[claims/reinforcement-learning#memreread-settings]]. Published 2026-05, version of 2026-10.
+
+## chunk-agent-beats-whole-context-only-after-rl
+At 8K to 128K tokens, a chunk-reading agent on Qwen3-4B did not beat the same model given the whole text until it was trained: 50.3% untrained against 54.2% on average, level after GRPO (55.0%), and ahead after the authors' GRPO variant (63.9%).
+- status: draft
+- basis: One preprint's tables, put side by side by us; the averages are ours. The authors compare only the fully trained agent with the whole-text model.
+  - [[sources/memreread-paper]], table 14, row "Qwen3", and table 12, columns 8K to 128K
+  - [[sources/memreread-paper]], table 1, "4B", row "MemAgent"
+- conditions: 2WikiMultiHopQA; 128 questions per length, so by our arithmetic differences of about 5 points or less are within the error. At 8K, whole text 67.2, untrained agent 60.9, trained agent 70.3; at 128K 46.9, 36.7 and 54.7. A trained agent that reads only once (MemAgent) averaged 48.5, below the whole text. How the whole-text runs were done, for instance with thinking or not, is not reported; no result with the whole text is given above 128K. Compute: [[claims/reinforcement-learning#memreread-settings]]. Published 2026-05, version of 2026-10.
+
+## rereading-lifts-a-trained-chunk-agent
+The trained MemReread-4B scored 47.1% when it could read the text only once, 51.0%, 52.5%, 58.4% and 59.3% when it could reread it up to 1, 2, 3 and 4 times, at 3 to 4 times the running time of a single-pass agent for a limit of 3.
+- status: draft
+- basis: One preprint, reporting its own runs. The numbers per limit are only in its first version; the second shows them as a figure and repeats those for 0 and 3.
+  - [[sources/memreread-paper-v1]], table 2, "2WikiMultiHopQA", column "Avg."
+  - [[sources/memreread-paper]], table 2, rows "w/o Rereading" and "w/o Decomposition"; section 4.3, "Inference Time Overhead"; section 4.4.4; appendix C.1 and B.4
+- conditions: Each rereading is for a sub-question the model writes from its memory. Reading four copies of the text with no sub-questions gave 54.4%, so part of the gain is the extra reading alone. 2WikiMultiHopQA, average over 8K to 1M tokens, 128 questions per length. On HotpotQA, the source of the training questions, the gain is smaller (45.6% with no rereading, 53.0% with 3), and there the trained agent is about level with ReMemR1 (52.4%). The model was trained with at most 2 rereadings. ReA-GRPO on Qwen3-4B; compute: [[claims/reinforcement-learning#memreread-settings]]. Published 2026-05, version of 2026-10.
+
+## answering-from-search-loses-to-rereading
+Replacing MemReread-4B's rereadings by retrieval lowered it from 58.4% to 34.5%, below the 47.1% of not going back at all; using search only to choose which eighth of the chunks to reread kept 53.1% at 2.42 times the speed.
+- status: draft
+- basis: One preprint, reporting its own runs; the comparison with not going back is ours. The paper does not describe how the retrieval variant works in the part that reports it.
+  - [[sources/memreread-paper]], table 2, rows "Rereadings → Retrieval" and "w/o Rereading"; section 4.4.3
+  - [[sources/memreread-paper]], table 3, column 1/8, and section 3.3, for the search that chooses chunks
+- conditions: 2WikiMultiHopQA, average over 8K to 1M tokens, 128 questions per length. The model was trained to read and not to use retrieval, which may explain part of the loss. The search is BM25 with the model's sub-question. All readings replaced by retrieval gave 25.7%. ReA-GRPO on Qwen3-4B; compute: [[claims/reinforcement-learning#memreread-settings]]. Published 2026-05, version of 2026-10.

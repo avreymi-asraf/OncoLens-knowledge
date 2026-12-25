@@ -103,3 +103,26 @@ The released EHRMind reward pays 1.1 for a right answer in the asked form, 0 for
   - [[sources/ehrmind-reward-5831b41]], matching.py, medcalc.py and ehrshot.py, `compute_score` and `calculate_answer_score`; src/eval/utils.py, `check_correctness`
   - [[sources/ehrmind-paper]], section 2.2.1
 - conditions: The form is one pair of reasoning tags, then one pair of answer tags around JSON with the asked keys; for matching and diagnosis nothing may follow. Right means: a calculation inside the range the data give, or equal for whole numbers and dates; for matching and diagnosis both the number and the name of the label. Llama-3.2-3B-Instruct, GRPO, three tasks; results in [[claims/reinforcement-learning#ehrmind-rl-with-and-without-warm-up]], compute in [[claims/reinforcement-learning#ehrmind-settings]]. Paper of 2025-05, code of 2025-07.
+## memreread-reward
+MemReread pays 1 for a final answer that matches and 0 otherwise, uses the number of rereadings only to rank attempts with the same outcome, fewer being better among right answers and more being better among wrong ones, and gives a further 5% weight to the words of the right answer that a reading step adds to the memory.
+- status: draft
+- basis: The paper. What the released code does differently is our reading; we did not run it, and nothing shows that the paper's runs used exactly this code.
+  - [[sources/memreread-paper]], section 3.2, equations 2 and 3; appendix B.3.1, equation 5; table 8, "Outcome Reward Weight"
+  - [[sources/memreread-reward-b03cb3d]], `compute_1D_ReA_advantage`, `compute_action_rewards`, `gen_batch_output.batch['read_mask'] = decompose_mask`, `is_equiv`, and `try_progress`
+- conditions: When all 4 attempts are right, or all wrong, the number of rereadings is what mainly tells them apart, so such a group still gives a signal unless the numbers are equal; in a mixed group the right attempts share +1 and the wrong ones -1. The outcome signal is the same for every model call of the attempt. In the released code an answer matches when it contains the right one, the 5% part never reaches the reading steps, and a call that asks a new sub-question is not trained on at all; no effect of this on a result is recorded. Qwen3-4B and 1.7B; compute: [[claims/reinforcement-learning#memreread-settings]]. Paper of 2026-05, version of 2026-10; code of 2026-05.
+
+## rea-grpo-beats-grpo-on-test-not-in-training
+On questions from another set than the training questions, MemReread-4B averaged 58.4% after the authors' GRPO variant, which ranks attempts of equal outcome by their number of rereadings, against 49.8% after GRPO and 44.6% untrained, although the authors report that the two matched in validation.
+- status: draft
+- basis: One preprint, reporting its own runs, one of each as far as stated. The average for GRPO is ours. That the two sentences pull apart is our remark; the authors do not explain it.
+  - [[sources/memreread-paper]], table 12, and appendix C.3, first paragraph
+  - [[sources/memreread-paper-figures]], figure 13, left panel, for the overlapping curves
+  - [[sources/memreread-reward-b03cb3d]], `compute_node_reward` and the `else` branch of `use_ReA`
+- conditions: 2WikiMultiHopQA, 8K to 1M tokens, 128 questions per length; trained on HotpotQA. GRPO was ahead at one length of eight (64.1 against 59.4 at 32K). The gap was smaller on three other sets: 5.2 points on RULER-QA, 0.9 on LongBench-E-QA, 1.9 on LongBench-v2 (table 13). The paper does not define its GRPO baseline; the released code, with the variant off, still charges right answers for extra rereadings. Compute: [[claims/reinforcement-learning#memreread-settings]]; that of the GRPO run is not reported. Published 2026-05, version of 2026-10.
+
+## ranking-by-passes-cut-rereading-only-where-not-needed
+Ranking attempts of equal outcome by their number of rereadings cut them from 2.42 to 0.17 per question on RULER-QA, with a higher score than GRPO (64.0% against 58.8%), but on multi-hop questions the agent still used nearly all of the 3 it was allowed (2.86 against 2.93).
+- status: draft
+- basis: One preprint, reporting its own runs; the averages for multi-hop questions are ours.
+  - [[sources/memreread-paper]], table 13, and table 12, rows "Average Rereading (p)"; section 4.4.5, on RULER-QA as largely linear
+- conditions: MemReread on Qwen3-4B, limit of 3 rereadings, ReA-GRPO against GRPO. Multi-hop: 2WikiMultiHopQA, average over eight lengths; the untrained agent used 2.92. So on the questions that need facts joined, the limit, and not the reward, set the cost. Compute: [[claims/reinforcement-learning#memreread-settings]]. Published 2026-05, version of 2026-10.

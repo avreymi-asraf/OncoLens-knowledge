@@ -95,3 +95,33 @@ The radiology recipe's GRPO reward was 0.8 times the mean of precision and recal
   - [[sources/radiology-sft-grpo]], "Stage 2: Reinforcement learning with GRPO" and the paragraph on limitations
   - [[sources/radiology-sft-grpo-code]], training/reward.py, `pr_must_reason_reward` and `check_string`
 - conditions: Precision and recall are per report, against labels made by GPT-4o. An empty list is worth full marks when there is nothing to find and none otherwise. The paper says an explanation that only repeats the disease list earns no format reward; the published code would pay one of three or more words without square brackets. Qwen2.5-3B, Phi-3-mini, LLaMA 3.1-8B; chest X-ray reports in English. Compute time and cost not reported. Paper of 2026-04, code of 2025-12.
+
+## small-search-agent-three-rewards
+The small search agent study compared three rewards on the final answer alone: exact match (1 or 0), word overlap with the right answer (token F1), and the same F1 with 0.1 for a well-formed answer that shares no word with the right one.
+- status: draft
+- basis: The paper and the authors' code, which agree but for one case: the paper's equation 4 pays the F1 of an answer whose format is broken, and the code pays it nothing. That difference is our reading of the code, not reported by the authors.
+  - [[sources/small-search-agents-paper]], section 4.2, equations 3 and 4
+  - [[sources/reason-over-search-code-2b38642]], `compute_search_r1_reward` in the three reward files
+- conditions: No step on the way is paid. The best overlap over the accepted answers counts. A valid format, in the code, is checked before the answer is scored, for the third reward only. GRPO on Qwen3.5-0.8B, MuSiQue; about 120 to 140 dollars per full pass. Paper of 2026-09, code of 2026-11.
+
+## exact-match-reward-last-at-every-seed
+In that study the exact-match reward gave the lowest average exact match at each of three seeds, 0.271 on average against 0.305 for token F1 and 0.307 for F1 with a floor.
+- status: draft
+- basis: One preprint, reporting its own runs, best checkpoint up to step 180. The authors themselves say that of the gaps only the 6.9 points at seed 44 is clearly larger than the effect of choosing checkpoints on the reported sets, and that a larger group might cure the problem as well as a denser reward.
+  - [[sources/small-search-agents-paper]], table 1, "Three seeds are enough" and "Which F1 shape wins is seed-dependent" (section 6.2), and the paragraph on limitations (section 7)
+- conditions: Seeds 42, 43 and 44: exact match 0.301, 0.264, 0.249; F1 0.313, 0.283, 0.318; F1 with floor 0.322, 0.292, 0.308. The two F1 rewards cannot be told apart. The authors give p of 0.037, or 0.074 and 0.111 under stricter readings. With longer runs exact match was last at two of three seeds. The two seeds with the wider spread were scored in another mode than they were trained in: [[claims/rl-rewards#reward-ranking-unclear-in-training-mode]]. Qwen3.5-0.8B, GRPO, 5 attempts per question, MuSiQue, seven test sets; about 120 to 140 dollars per full pass. Published 2026-09.
+
+## reward-ranking-unclear-in-training-mode
+Where that study can be read in the mode the model was trained in, with its thinking open, the exact-match reward is hardly behind: at the one seed so evaluated it averaged 0.265 over the checkpoints up to step 180, against 0.256 and 0.258 for the two F1 rewards, and in training all three gave about the same share of fully right attempts.
+- status: draft
+- basis: Our count over the authors' published files; the authors report neither the difference in mode nor this comparison. Same runs as the paper, so not independent of it.
+  - [[sources/small-search-agents-rollout-count]], table B, seed 42, and table A, the rows "all"
+- conditions: One seed for the evaluation. At its best checkpoint exact match was still last, 0.301 against 0.313 and 0.322. Share of training attempts with full reward, steps 100 to 180, three seeds together: 0.165 for exact match, 0.177 for F1, 0.163 for F1 with floor; full F1 is an exact match up to word order. Qwen3.5-0.8B, GRPO, MuSiQue; compute of the runs in [[claims/reinforcement-learning#small-search-agent-settings]]. Paper of 2026-09, counted 2026-12-25.
+
+## exact-match-reward-ties-three-groups-in-four
+With an exact-match reward, 77% of the groups of 5 attempts by Qwen3.5-0.8B all got the same reward, which leaves GRPO nothing to learn from; with token F1 it was 53%, and adding a floor of 0.1 left it at 54%.
+- status: draft
+- basis: Our count over the authors' published training attempts. The authors propose this as the cause of the weaker exact-match reward and say that they did not log it.
+  - [[sources/small-search-agents-rollout-count]], table A, the rows "all"
+  - [[sources/small-search-agents-paper]], "This subsection continues the discussion of C2" and the paragraph after it (section 6.3)
+- conditions: About 3,600 groups per reward, step 1 and every tenth step to 180, the same questions for the three rewards. By seed 76.5% to 78.5%, 52.1% to 53.6%, and 52.4% to 56.2%. MuSiQue questions that need 2 to 4 linked facts; compute of the runs in [[claims/reinforcement-learning#small-search-agent-settings]]. Paper of 2026-09, counted 2026-12-25.

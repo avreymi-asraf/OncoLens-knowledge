@@ -173,3 +173,18 @@ Qwen-7B (the paper does not state its version) with supervised fine-tuning alone
 - basis: One paper's own numbers, put side by side by us; the authors compare the two sizes only after GRPO.
   - [[sources/radiology-sft-grpo]], table S2, "Micro F1", Qwen-3B and Qwen-7B; "Implementation details"; "Inference with majority voting" for the five-answer vote; the paragraph "To assess the impact of model scale" for the authors' own comparison
 - conditions: MIMIC-CXR (100 reports), NIH-CXR (50), MIDRC (50), in English. All scores are majority votes of five answers. The first two differences are far inside the 95% intervals. GRPO added 3.9, 1.1 and -0.3 points to the 7B. The 7B's supervised stage was on all parameters on one A100; how its GRPO stage was run (LoRA or all parameters, GPUs) is not reported, nor the compute time and cost. Published 2026-04.
+
+## small-search-agent-settings
+A Qwen3.5-0.8B was trained to answer questions with a Wikipedia search tool by GRPO alone, with no supervised or distillation stage: 5 attempts on each of 64 questions per step, a learning rate of 1e-6, and at most one pass, about 312 steps, over 19,968 questions.
+- status: draft
+- basis: One preprint, reporting its own runs; the authors' configuration file agrees. Two points are our reading: that all parameters were trained, because LoRA is switched off in the file, and that there was no supervised stage, because training starts from the released model and the paper describes none.
+  - [[sources/small-search-agents-paper]], abstract ("no distillation step in the training loop"), section 5.1, section 5.3 and the paragraph "All nine runs share one configuration" (appendix I)
+  - [[sources/small-search-agents-hf-cards]], config_snapshot.yaml, `num_generations_per_prompt`, `num_prompts_per_step`, `lora_cfg` and `lr`
+- conditions: MuSiQue, questions that need 2 to 4 linked facts; top 5 passages per search, at most 10 turns and 8,192 tokens; clip 0.2, KL weight 0.001. Nine runs, three rewards by three seeds, stopped at 180, 230 and 312 steps by the budget. Four RTX PRO 6000 GPUs, about 120 to 140 dollars for a full pass; GPU-hours not reported. Published 2026-09.
+
+## small-search-agent-gain
+GRPO raised Qwen3.5-0.8B from an average exact match of 0.092 untrained to between 0.249 and 0.322 across nine runs of up to 180 steps, and to 0.352 in the best run after 310, on seven question-answering sets.
+- status: draft
+- basis: One preprint, reporting its own runs. The authors say that choosing the checkpoint on the reported sets inflates every score, and that no supervised control was run.
+  - [[sources/small-search-agents-paper]], "Every trained run clears the 0.092 untrained floor" (section 6.1), table 1, table 3, and the paragraph on limitations (section 7)
+- conditions: GRPO on MuSiQue with a Wikipedia search tool; best checkpoint of each run, 51,713 questions, macro average. On MuSiQue itself, whose questions need 2 to 4 linked facts, the best checkpoints reached only 0.071 to 0.161; its untrained score is not given. The authors saw as the main remaining failure that the model does not find the entity that links one step to the next, and did not count it. Six of the nine runs were scored with the model's thinking closed, unlike in training: [[claims/rl-cost-and-stability#search-agent-scored-in-another-mode]]. About 120 to 140 dollars per full pass. Published 2026-09.

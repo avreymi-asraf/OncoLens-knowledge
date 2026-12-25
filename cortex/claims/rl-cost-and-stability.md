@@ -114,3 +114,19 @@ On a tool-using Qwen3-4B, GRPO with a looser upper clip and a penalty for overlo
   - [[sources/demyagent-paper]], section 4.1, "Result"; appendix A.1 for the baseline; section 4.3, "Results", and the caption of figure 6 for the other clips
   - [[sources/open-agentrl-scripts-3aca69b]], `grpo_tcr_qwen3_4b.sh`, for the settings of the better version
 - conditions: Average of 32 attempts per problem, 450 steps for the better version, which reached the plain one's best within 100. Clip 0.2 below and 0.28 above against 0.2 both ways; KL weight 0 against 0.001. The upper clip has an optimum: 0.315 reached the same score as 0.28 in 60 steps instead of 100 (model not named), and 0.35 left Qwen3-4B learning worse. Cost of the plain run not reported. Published 2025-10.
+
+## search-agent-scored-in-another-mode
+Six of the nine runs of the small search agent study were trained with the model's thinking open and scored with it closed; there many checkpoints stopped searching and fell to about the untrained score, while the training reward showed nothing.
+- status: draft
+- basis: Our count over the authors' published files, supported by their evaluation script. The paper says that training and evaluation prompts are byte-identical; it calls one of these falls a deep collapse and does not explain it. That the closed thinking causes it is our inference: no run was scored both ways.
+  - [[sources/small-search-agents-rollout-count]], tables B, C, D and E
+  - [[sources/reason-over-search-code-2b38642]], training prompt (`enable_thinking=True`) and scripts/run_m9_5_ckpt.sh (`--enable_thinking false`)
+  - [[sources/small-search-agents-paper]], section 4.1 and the caption of figure 3
+- conditions: Seeds 43 and 44. With token F1 at seed 43, steps 130 to 190, the average exact match was about 0.10 and 82% to 100% of the questions were answered without a search, while the training reward stayed at 0.26 to 0.28. Checkpoints that skipped the search on over half of the questions: 13 of 23 and 8 of 31 for F1, 11 of 23 and 18 of 31 for exact match, and only 2 of 23 and 2 of 31 for F1 with a floor for well-formed answers. At seed 42, scored with thinking open, none. Searches counted on Bamboogle, 125 questions. Qwen3.5-0.8B, GRPO; compute in [[claims/reinforcement-learning#small-search-agent-settings]]. Paper of 2026-09, counted 2026-12-25.
+
+## exact-match-reward-leaves-attempts-unfinished
+Trained with an exact-match reward, Qwen3.5-0.8B still ran 10% to 36% of its attempts into the token limit at the end of training, against about 1% with either F1 reward, although no reward had a term for length.
+- status: draft
+- basis: One preprint, reporting its own training logs. Why is the authors' hypothesis: under exact match a finished wrong answer and an unfinished one both earn 0.
+  - [[sources/small-search-agents-paper]], "Reward density has a second, practical consequence" (section 6.4) and table 2 with the paragraph after it (appendix C)
+- conditions: Limit of 8,192 tokens and 10 turns; three seeds: 9.7%, 14.1% and 35.6%. At the start 62% to 63% of attempts hit the limit at seed 44. There, after 310 steps, an attempt took 6,031 tokens and 6.2 searches with exact match, against 3,694 and 3.4 with F1. GRPO on MuSiQue, about 120 to 140 dollars per full pass. Published 2026-09.

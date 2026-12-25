@@ -103,6 +103,7 @@ The released EHRMind reward pays 1.1 for a right answer in the asked form, 0 for
   - [[sources/ehrmind-reward-5831b41]], matching.py, medcalc.py and ehrshot.py, `compute_score` and `calculate_answer_score`; src/eval/utils.py, `check_correctness`
   - [[sources/ehrmind-paper]], section 2.2.1
 - conditions: The form is one pair of reasoning tags, then one pair of answer tags around JSON with the asked keys; for matching and diagnosis nothing may follow. Right means: a calculation inside the range the data give, or equal for whole numbers and dates; for matching and diagnosis both the number and the name of the label. Llama-3.2-3B-Instruct, GRPO, three tasks; results in [[claims/reinforcement-learning#ehrmind-rl-with-and-without-warm-up]], compute in [[claims/reinforcement-learning#ehrmind-settings]]. Paper of 2025-05, code of 2025-07.
+
 ## memreread-reward
 MemReread pays 1 for a final answer that matches and 0 otherwise, uses the number of rereadings only to rank attempts with the same outcome, fewer being better among right answers and more being better among wrong ones, and gives a further 5% weight to the words of the right answer that a reading step adds to the memory.
 - status: checked
@@ -126,6 +127,7 @@ The authors' GRPO variant, which ranks attempts of equal outcome by their number
 - basis: One preprint, reporting its own runs; the averages for multi-hop questions are ours. The variant also differs from GRPO in how mixed groups are scored, and no run isolates the ranking; the remark on cost is ours.
   - [[sources/memreread-paper]], section 3.2; table 13, and table 12, rows "Average Rereading (p)"; section 4.4.5, on RULER-QA as largely linear
 - conditions: MemReread on Qwen3-4B, limit of 3 rereadings, ReA-GRPO against GRPO. Multi-hop: 2WikiMultiHopQA, average over eight lengths; the untrained agent used 2.92. Our reading: on the questions that need facts joined, the reward barely lowered the cost, which stayed near the limit. Compute: [[claims/reinforcement-learning#memreread-settings]]. Published 2026-05, version of 2026-10.
+
 ## small-search-agent-three-rewards
 The small search agent study compared three rewards on the final answer alone: exact match (1 or 0), word overlap with the right answer (token F1), and the same F1 with 0.1 for a well-formed answer that shares no word with the right one.
 - status: checked

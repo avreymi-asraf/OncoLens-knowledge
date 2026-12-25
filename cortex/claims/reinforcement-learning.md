@@ -233,6 +233,7 @@ Reinforcement learning alone left a 3B model as ignorant of a drug conversion fa
   - [[sources/ehrmind-revision-2026-03]], "Teacher-forced probing", table 10, "Robustness to Prompt Variations" (E.1.6) for the 1,024 wordings, section 3.4 with table 2, and the passage on the counts in training
   - [[sources/ehrmind-figures]], figure 1, "unseen"
 - conditions: Llama-3.2-3B-Instruct, GRPO, medical calculations. Over 1,024 wordings of the prompt the number was ranked first in none for the model trained with reinforcement learning alone and in all after the warm-up. On 100 test questions, those with both the fact and the answer right went from 0 to 48 with the warm-up; reinforcement learning alone is not in that count. Among the questions answered right, the facts the model also knew were met more often in training than those it did not know (18.56 against 7.79 times). On questions whose formula was not in training, no arm passed 13.1%. Compute: [[claims/reinforcement-learning#ehrmind-settings]]. Revision of 2026-03.
+
 ## memreread-settings
 The MemReread recipe trained Qwen3-4B with a GRPO variant, without a supervised stage, on 8,192 HotpotQA questions with contexts of about 40,000 tokens, with 4 attempts on each of 64 questions per step at a learning rate of 1e-6, and converged in 80 to 120 steps: 40 hours on eight 80 GB A800 GPUs.
 - status: checked
@@ -273,6 +274,7 @@ Replacing MemReread-4B's rereadings by retrieval lowered it from 58.4% to 34.5%,
   - [[sources/memreread-paper]], table 2, rows "MemReread(Full)", "All Readings → Retrieval", "Rereadings → Retrieval" and "w/o Rereading"; section 4.4.3
   - [[sources/memreread-paper]], table 3, column 1/8, and section 3.3, for the search that chooses chunks; appendix B.4 for the 128 questions per length
 - conditions: 2WikiMultiHopQA, average over 8K to 1M tokens, 128 questions per length. The model was trained to read and not to use retrieval, which may explain part of the loss. In the faster variant (53.1%) the search is BM25 with the model's sub-question; how the two retrieval ablations search is not said. All readings replaced by retrieval gave 25.7%. ReA-GRPO on Qwen3-4B; compute: [[claims/reinforcement-learning#memreread-settings]]. Published 2026-05, version of 2026-10.
+
 ## small-search-agent-settings
 A Qwen3.5-0.8B was trained to answer questions with a Wikipedia search tool by GRPO alone, with no supervised or distillation stage: 5 attempts on each of 64 questions per step, a learning rate of 1e-6, and at most one pass, about 312 steps, over 19,968 questions.
 - status: checked

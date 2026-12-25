@@ -126,7 +126,7 @@ Six of the nine runs of the small search agent study were trained with the model
 
 ## exact-match-reward-leaves-attempts-unfinished
 Trained with an exact-match reward, Qwen3.5-0.8B still ran 10% to 36% of its attempts into the token limit at the end of training, against about 1% with either F1 reward, although no reward had a term for length.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own training logs. Why is the authors' hypothesis: under exact match a finished wrong answer and an unfinished one both earn 0.
   - [[sources/small-search-agents-paper]], "Reward density has a second, practical consequence" and "We hypothesise that the driver is the 8192-token generation cap" (section 6.4) and table 2 with the paragraph after it (appendix C); section 5.2 for the limit of 10 turns and the cost per pass
-- conditions: Limit of 8,192 tokens and 10 turns; three seeds: 9.7%, 14.1% and 35.6%. At the start 62% to 63% of attempts hit the limit at seed 44. There, after 310 steps, an attempt took 6,031 tokens and 6.2 searches with exact match, against 3,694 and 3.4 with F1. GRPO on MuSiQue, about 120 to 140 dollars per full pass. Published 2026-09.
+- conditions: Limit of 8,192 tokens and 10 turns; three seeds: 9.7%, 14.1% and 35.6%. At the start 62% to 63% of attempts hit the limit at seed 44. There, after 310 steps, an attempt took 6,031 tokens and 6.2 searches with exact match, against 3,694 and 3.4 with token F1 without the floor (4,730 and 4.3 with the floor). GRPO on MuSiQue, about 120 to 140 dollars per full pass. Published 2026-09.

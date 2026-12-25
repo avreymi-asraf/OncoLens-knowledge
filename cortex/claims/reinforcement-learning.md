@@ -228,11 +228,12 @@ By kind of medical calculation, the share of training questions that an untraine
 
 ## warm-up-taught-a-fact-rl-did-not
 Reinforcement learning alone left a 3B model as ignorant of a drug conversion factor as before (probability of the right number 0.008, from 0.006), where a supervised warm-up brought it to 0.362.
-- status: draft
+- status: checked
 - basis: The authors' revision of their preprint, reporting their own probe of one fact.
   - [[sources/ehrmind-revision-2026-03]], "Teacher-forced probing", table 10, "Robustness to Prompt Variations" (E.1.6) for the 1,024 wordings, section 3.4 with table 2, and the passage on the counts in training
   - [[sources/ehrmind-figures]], figure 1, "unseen"
-- conditions: Llama-3.2-3B-Instruct, GRPO, medical calculations. Over 1,024 wordings of the prompt the number was ranked first in none for the model trained with reinforcement learning alone and in all after the warm-up. On 100 test questions, those with both the fact and the answer right went from 0 to 48 with the warm-up; reinforcement learning alone is not in that count. Among the questions answered right, the facts the model also knew were met more often in training than those it did not know (18.56 against 7.79 times). On questions whose formula was not in training, no arm passed 13.1%. Compute: [[claims/reinforcement-learning#ehrmind-settings]]. Revision of 2026-03.
+  - [[sources/ehrmind-paper]], Finding 3, for what "unseen" means
+- conditions: Llama-3.2-3B-Instruct, GRPO, medical calculations. Over 1,024 wordings of the prompt the number was ranked first in none for the model trained with reinforcement learning alone and in all after the warm-up. On 100 test questions, those with both the fact and the answer right went from 0 to 48 with the warm-up; reinforcement learning alone is not in that count. Among the questions answered right, the facts the model also knew were met more often in training than those it did not know (18.56 against 7.79 times). On questions whose formula or concept was not in training, no arm passed 13.1%. Compute: [[claims/reinforcement-learning#ehrmind-settings]]. Revision of 2026-03.
 
 ## memreread-settings
 The MemReread recipe trained Qwen3-4B with a GRPO variant, without a supervised stage, on 8,192 HotpotQA questions with contexts of about 40,000 tokens, with 4 attempts on each of 64 questions per step at a learning rate of 1e-6, and converged in 80 to 120 steps: 40 hours on eight 80 GB A800 GPUs.
@@ -269,7 +270,7 @@ The trained MemReread-4B scored 47.1% when it could read the text only once, 51.
 
 ## answering-from-search-loses-to-rereading
 Replacing MemReread-4B's rereadings by retrieval lowered it from 58.4% to 34.5%, below the 47.1% of not going back at all; using search only to choose which eighth of the chunks to reread kept 53.1% at 2.42 times the speed.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs; the comparison with not going back is ours. The paper does not describe how the retrieval variant works in the part that reports it. That training may explain part of the loss is our remark, not the authors'.
   - [[sources/memreread-paper]], table 2, rows "MemReread(Full)", "All Readings → Retrieval", "Rereadings → Retrieval" and "w/o Rereading"; section 4.4.3
   - [[sources/memreread-paper]], table 3, column 1/8, and section 3.3, for the search that chooses chunks; appendix B.4 for the 128 questions per length
@@ -285,7 +286,7 @@ A Qwen3.5-0.8B was trained to answer questions with a Wikipedia search tool by G
 
 ## small-search-agent-gain
 GRPO raised Qwen3.5-0.8B from an average exact match of 0.092 untrained to between 0.249 and 0.322 across nine runs of up to 180 steps, and to 0.352 in the best run after 310, on seven question-answering sets.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs. The authors say that choosing the checkpoint on the reported sets inflates every score, and that no supervised control was run.
   - [[sources/small-search-agents-paper]], "Every trained run clears the 0.092 untrained floor" (section 6.1), table 1, table 3, the paragraph on limitations (section 7), and section 6.5, "A caution for anyone comparing training curves across shapes", for the main remaining failure; sections 5.1 and 5.2 for the linked facts of MuSiQue and the cost per pass
 - conditions: GRPO on MuSiQue with a Wikipedia search tool; best checkpoint of each run, 51,713 questions, macro average. On MuSiQue itself, whose questions need 2 to 4 linked facts, the best checkpoints reached only 0.071 to 0.161; its untrained score is not given. The authors saw as the main remaining failure that the model does not find the entity that links one step to the next, and did not count it. Six of the nine runs were scored with the model's thinking closed, unlike in training: [[claims/rl-cost-and-stability#search-agent-scored-in-another-mode]]. About 120 to 140 dollars per full pass. Published 2026-09.

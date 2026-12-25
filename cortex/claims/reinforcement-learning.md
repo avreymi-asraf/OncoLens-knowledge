@@ -173,3 +173,61 @@ Qwen-7B (the paper does not state its version) with supervised fine-tuning alone
 - basis: One paper's own numbers, put side by side by us; the authors compare the two sizes only after GRPO.
   - [[sources/radiology-sft-grpo]], table S2, "Micro F1", Qwen-3B and Qwen-7B; "Implementation details"; "Inference with majority voting" for the five-answer vote; the paragraph "To assess the impact of model scale" for the authors' own comparison
 - conditions: MIMIC-CXR (100 reports), NIH-CXR (50), MIDRC (50), in English. All scores are majority votes of five answers. The first two differences are far inside the 95% intervals. GRPO added 3.9, 1.1 and -0.3 points to the 7B. The 7B's supervised stage was on all parameters on one A100; how its GRPO stage was run (LoRA or all parameters, GPUs) is not reported, nor the compute time and cost. Published 2026-04.
+
+## ehrmind-settings
+EHRMind trained Llama-3.2-3B-Instruct on medical calculations with GRPO, on 10,053 questions with 12 attempts each, for 2 epochs at a learning rate of 1e-6, with or without a supervised warm-up on 2,010 of the same questions.
+- status: draft
+- basis: The authors' preprint; the exact name of the model is in their later revision. The rest is our reading of their code: 32 questions a step, and all parameters trained, since LoRA is named nowhere in it outside the copied generation engine and one comment.
+  - [[sources/ehrmind-paper]], F.1.1, table 5 and F.1.3 for the settings and the warm-up set; "Runtime Efficiency" for the hours; F.2.1, F.2.2, F.2.3, F.3.2 and F.3.3 for the other tasks
+  - [[sources/ehrmind-revision-2026-03]], "Training", "LLaMA-3-3B (Llama-3.2-3B-Instruct)", and footnote 3
+  - [[sources/ehrmind-training-code-5831b41]], train_medcalc_3b.sh, train_matching_3b.sh, train_ehrshot_3b.sh and its 4gpus version, src/sft/mecalc/sft.py, and the search for "lora"
+- conditions: Two 80 GB A100 GPUs, on which 12 attempts was the most the authors could run; KL weight 0.001. The warm-up learned from worked explanations, 2 epochs at 2e-5 in the script. No agent and no whole record: a calculation is one note and a question, cut at 2,048 tokens; patient-trial matching (11,258 pairs, warm-up on 2,998) is one note and one trial, cut at 1,500; a diagnosis is a list of coded diagnoses and procedures only, up to 2,048 or 4,000 tokens and 8 attempts in the scripts, with warm-ups of 304 to 402 examples and the size of the main training set not reported. Time is reported for matching only: over 7 hours to the best validation score, nearly 21 for one epoch. Cost not reported. Published 2025-05, code of 2025-07, revision of 2026-03.
+
+## ehrmind-rl-with-and-without-warm-up
+On medical calculations a 3B model rose from 9.74% to 41.26% with reinforcement learning alone, to 37.82% with a supervised warm-up alone, and to 51.96% with the warm-up followed by reinforcement learning.
+- status: draft
+- basis: One preprint, reporting its own runs, one per arm, with no seeds or intervals. The overlap of notes is our count in the released files.
+  - [[sources/ehrmind-paper]], table 1, column "Overall", and findings 1 and 2 of section 3.2; "Training" in section 3.1 for the choice of the checkpoint
+  - [[sources/ehrmind-released-data-5831b41]], the line on notes shared by training and test
+- conditions: Llama-3.2-3B-Instruct, GRPO; MedCalc-Bench, 1,047 test questions on patient notes in English, accuracy. The best prompted model, DeepSeek-R1, had 48.13. The checkpoint was chosen on 98 held-out training questions. Of the test questions, 336 are on a note that is also in the training file. Settings and compute: [[claims/reinforcement-learning#ehrmind-settings]]. Published 2025-05.
+
+## ehrmind-rl-after-warm-up-helped-two-categories
+After the supervised warm-up, reinforcement learning raised accuracy much in only two of the seven kinds of medical calculation, laboratory (30.88 to 55.66) and physical (49.19 to 81.25); in the other five it changed it by -4.2 to +5.0 points.
+- status: draft
+- basis: Our subtraction from one preprint's table; the authors do not remark on it.
+  - [[sources/ehrmind-paper]], table 1, rows "EHRMind-SFT (warm-up)" and "EHRMind-SFT-RLVR"; table 5 for the sizes
+- conditions: The two hold 7,960 of the 10,053 training questions and are formulas; the five others have 77 to 1,229 each, so the amount of data and the kind of question cannot be told apart. The +5.0 is two questions of 40. In those five the warm-up did nearly all of the work: dosage conversion went from 7.50 to 75.00 by it, and stayed at 7.50 under reinforcement learning alone. Llama-3.2-3B-Instruct, GRPO, one run per arm, MedCalc-Bench; compute in [[claims/reinforcement-learning#ehrmind-settings]]. Published 2025-05.
+
+## rl-alone-gave-up-one-class
+On matching patients to trials, a 3B model trained with reinforcement learning alone almost stopped getting one of three answers right (F1 on "Irrelevant" 0.53, from 29.29 untrained); with a supervised warm-up before it that F1 was 34.61.
+- status: draft
+- basis: One preprint, reporting its own runs, one per arm. The overlap of patients is our count in the released files and our reading of the script that splits them; the paper says only that the data were divided at random.
+  - [[sources/ehrmind-paper]], table 2 and finding 2 of section 4.3; F.2.1 and F.2.2 for the data
+  - [[sources/ehrmind-released-data-5831b41]], the lines on matching
+  - [[sources/ehrmind-training-code-5831b41]], split.py, "transductive"
+- conditions: Llama-3.2-3B-Instruct, GRPO, 11,258 training pairs balanced over the classes, warm-up on 2,998 pairs explained by GPT-4o. The warm-up alone had 37.55 on that class. Balanced accuracy over the three classes: 26.43 untrained, 55.38 with reinforcement learning alone, 41.71 with the warm-up alone, 63.14 with both. TREC 2021 Clinical Trials, synthetic patients: the training pairs come from only 60 different notes, and 7,896 of the 10,068 test pairs are on one of those notes, so the scores are mostly on known patients. Compute: [[claims/reinforcement-learning#ehrmind-settings]]. Published 2025-05.
+
+## warm-up-changed-diagnosis-scores-little
+On predicting four diagnoses, a supervised warm-up on 304 to 402 examples changed the balanced accuracy reached by reinforcement learning by only -1.4 to +5.0 points, but kept the model's reasoning about two and a half to five and a half times as long.
+- status: draft
+- basis: One preprint, one run per arm. The differences are our subtraction and the lengths our reading of a chart without numbers. The authors say the warm-up helped on three of the four; that holds for F1, and by balanced accuracy it is two.
+  - [[sources/ehrmind-paper]], table 3, findings 1 to 3 of section 4.4, F.3.1 to F.3.3
+  - [[sources/ehrmind-figures]], figures 3(a) and 3(b)
+  - [[sources/ehrmind-revision-2026-03]], the passage on 120 examples from EHRSHOT and its results
+- conditions: Llama-3.2-3B-Instruct, GRPO, EHRSHOT; first diagnosis within a year of discharge, from coded diagnoses and procedures only. Reinforcement learning alone against warm-up and then reinforcement learning: acute myocardial infarction 68.17 and 67.44, hyperlipidemia 59.91 and 62.50, hypertension 60.43 and 65.45, pancreatic cancer 81.79 and 80.41. Two medical students, not told which was which, preferred the reasoning after a warm-up in 82 of 120 cases and the other in 2; whether it is right was not measured. Compute not reported for this task. Published 2025-05, the students' reading 2026-03.
+
+## pass-at-12-foretells-gain-from-rl
+By kind of medical calculation, the share of training questions that an untrained 3B model got right within 12 attempts went with how much reinforcement learning alone then raised its accuracy (reported R2 0.91): dosage conversion, at 3.4%, gained nothing.
+- status: draft
+- basis: One preprint, on seven points. The authors draw from it that a low share means a warm-up is needed; the checks in the conditions are ours.
+  - [[sources/ehrmind-paper]], section 3.3; table 1 for the gains; section 4.3, finding 1, and table 2 for matching; appendix E for the stricter count and the time
+  - [[sources/ehrmind-figures]], figures 1 and 2
+- conditions: Llama-3.2-3B-Instruct, GRPO, MedCalc-Bench. The point for risk shows the gain on questions of a kind seen in training (about 21) and not on the whole test set (11.7, table 1). For answers from a short list the authors count only steady right answers, to rule out guessing. It is no strict rule: in patient-trial matching the class "Eligible" had 0% by that count, and reinforcement learning alone raised its F1 from 4.12 to 63.78. Nor is a middling share a reason to skip the warm-up: diagnosis scores, at about 25%, reached 35.00 without it and 63.33 with it. The check took about an hour for 300 examples, against over 7 hours of training to the best score. Published 2025-05.
+
+## warm-up-taught-a-fact-rl-did-not
+Reinforcement learning alone left a 3B model as ignorant of a drug conversion factor as before (probability of the right number 0.008, from 0.006), where a supervised warm-up brought it to 0.362.
+- status: draft
+- basis: The authors' revision of their preprint, reporting their own probe of one fact.
+  - [[sources/ehrmind-revision-2026-03]], "Teacher-forced probing", table 10, section 3.4 with table 2, and the passage on the training explanations
+  - [[sources/ehrmind-figures]], figure 1, "unseen"
+- conditions: Llama-3.2-3B-Instruct, GRPO, medical calculations. Over 1,024 wordings of the prompt the number was ranked first in none for the model trained with reinforcement learning alone and in all after the warm-up. On 100 test questions, those with both the fact and the answer right went from 0 to 48 with the warm-up; reinforcement learning alone is not in that count. Facts learned this way were met more often in the training explanations than those that were not (18.56 against 7.79 times). On questions whose formula was not in training, no arm passed 13.1%. Compute: [[claims/reinforcement-learning#ehrmind-settings]]. Revision of 2026-03.

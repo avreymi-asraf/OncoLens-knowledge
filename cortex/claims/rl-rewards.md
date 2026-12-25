@@ -95,3 +95,11 @@ The radiology recipe's GRPO reward was 0.8 times the mean of precision and recal
   - [[sources/radiology-sft-grpo]], "Stage 2: Reinforcement learning with GRPO" and the paragraph on limitations
   - [[sources/radiology-sft-grpo-code]], training/reward.py, `pr_must_reason_reward` and `check_string`
 - conditions: Precision and recall are per report, against labels made by GPT-4o. An empty list is worth full marks when there is nothing to find and none otherwise. The paper says an explanation that only repeats the disease list earns no format reward; the published code would pay one of three or more words without square brackets. Qwen2.5-3B, Phi-3-mini, LLaMA 3.1-8B; chest X-ray reports in English. Compute time and cost not reported. Paper of 2026-04, code of 2025-12.
+
+## ehrmind-reward-is-right-or-nothing
+The released EHRMind reward pays 1.1 for a right answer in the asked form, 0 for a wrong one in that form and -2 for any answer that breaks the form, with no partial credit and no look at the reasoning.
+- status: draft
+- basis: Our reading of the authors' code, which we did not run. The paper describes only a rule that checks the final answer and does not mention the penalty for form. No run with another reward is reported.
+  - [[sources/ehrmind-reward-5831b41]], matching.py, medcalc.py and ehrshot.py, `compute_score` and `calculate_answer_score`; src/eval/utils.py, `check_correctness`
+  - [[sources/ehrmind-paper]], section 2.2.1
+- conditions: The form is one pair of reasoning tags, then one pair of answer tags around JSON with the asked keys; for matching and diagnosis nothing may follow. Right means: a calculation inside the range the data give, or equal for whole numbers and dates; for matching and diagnosis both the number and the name of the label. Llama-3.2-3B-Instruct, GRPO, three tasks; results in [[claims/reinforcement-learning#ehrmind-rl-with-and-without-warm-up]], compute in [[claims/reinforcement-learning#ehrmind-settings]]. Paper of 2025-05, code of 2025-07.

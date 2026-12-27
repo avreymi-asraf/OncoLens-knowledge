@@ -293,7 +293,7 @@ GRPO raised Qwen3.5-0.8B from an average exact match of 0.092 untrained to betwe
 
 ## colon-planning-settings
 Llama-3.1-8B-Instruct was trained to question a patient's record and then recommend a first-line treatment on 665 colon cancer patients, by GRPO or GDPO through a LoRA of rank 32 on a 4-bit model, with 8 attempts on one patient per step, one pass and a learning rate of 1e-6.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs, one per configuration. That there was no supervised stage is our reading: the paper describes none.
   - [[sources/colon-planning-paper]], appendix E; section 4.1 and appendix A for the patients and the record; sections 4.2 and 4.3 and appendix C.3 for the search; "Limitations and Future Work" for the single runs
   - [[sources/colon-planning-source-files]], patient_representation.tex, "The priming one-liner", for the opening summary
@@ -301,14 +301,14 @@ Llama-3.1-8B-Instruct was trained to question a patient's record and then recomm
 
 ## colon-planning-gain
 On 142 patients not used in training, reinforcement learning raised Llama-3.1-8B's mean reward from 0.339 to 0.571 with GRPO and 0.609 with GDPO, where the prompted GPT-5.2 got 0.512.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs, one per algorithm. The score is the training reward itself, given by GPT-5.2, which also made the record and the reference; no check of it against doctors is reported. The share of the lead that comes from finishing is our arithmetic.
   - [[sources/colon-planning-paper]], table 1; table 2, columns "Information", "Reasoning" and "Complete", with equation 3; table 3 for the oncologists; appendix E for the judge and the choice of the checkpoint; appendix A for the extraction by GPT-5.2
 - conditions: Three attempts per patient; the best possible reward is 1. The checkpoint was chosen on 143 other patients. Of the GDPO policy's lead of 0.096 over GPT-5.2, 0.063 is the penalty for not answering within 5 turns (98.8% against 83.1% finished); GPT-5.2 scored higher on information (2.98 against 2.95 of 5) and reasoning (3.02 against 2.79). On 34 of the patients four oncologists, asking in the same environment, got 0.573 where the GDPO policy got 0.600; for the treatment alone 2.91 of 5 against 3.38. No supervised control. Settings and compute: [[claims/reinforcement-learning#colon-planning-settings]]. Published 2026-10.
 
 ## colon-planning-gain-is-mostly-finishing-on-two-models
 On two of the three models in that study the gain was mostly learning to answer within the 5 turns: Qwen3.5-9B finished 14% of its attempts before training and 44% to 66% after, and GLM-4-9B 23% and 95% to 97%, while the treatment score per finished attempt stayed near 3 of 5.
-- status: draft
+- status: checked
 - basis: Our arithmetic from one preprint's table; the authors do not remark on it. The score per finished attempt is the average score divided by the share finished, which assumes that an unfinished attempt gets 0, as the judge's rubric says.
   - [[sources/colon-planning-paper]], table 2, columns "Regimen" and "Complete"; equation 3 for the penalty; table 1 for the gains
   - [[sources/colon-planning-source-files]], rubric_instruction.tex, "regimen_accuracy_score", score 0
@@ -372,7 +372,7 @@ Dropping in advance the 27 of 100 questions that untrained Qwen3-4B-Base always 
 
 ## grpo-made-solvable-questions-reliable-not-new-ones-solvable
 GRPO raised the share of single attempts that were right from 42.5% to between 70.1% and 77.1%, but not the share of questions solved at least once in 64 attempts, 98.0% before and 95.7% to 96.7% after.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs; three seeds per arm, one run for the untrained model and for the reward on form.
   - [[sources/rl-or-data-paper]], "Reliability, not coverage" and "Controls" (section 3.1); table 10; table 2 for the greedy scores
 - conditions: Qwen3-4B-Base on synthetic counting, sampled at temperature 1.0; single attempts on 300 test questions, 64 attempts on 100 of them. The untrained model could already solve nearly all of them now and then, so the study does not show what happens to questions it never solves. Part of the rise is form: a reward for a well-formed answer alone, right or wrong, brought single attempts to 60.3% while the greedy score stayed at 63.7%, against 67.3% untrained. Settings and compute: [[claims/reinforcement-learning#rl-or-data-settings]]. Published 2026-10.

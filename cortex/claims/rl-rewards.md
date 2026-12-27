@@ -192,7 +192,7 @@ The FHIR agent earned 1 when its final answer had the asked form and a 72B judge
 - conditions: Judge Qwen2.5-72B-Instruct, the same model in training and in evaluation. In the benchmark's prompt it sees the question, the true answer and the model's answer, and not the steps; numbers are matched after rounding to whole ones, and where no record exists a denial or a zero is right. After 3,000 steps of training against it, the judge still agreed with one physician on 96.2% of 424 answers (precision 96.7%, recall 97.4%), measured on the plain GRPO run. Qwen3-8B, GRPO; results in [[claims/reinforcement-learning#fhir-agent-gain]]; compute and the cost of the judge not reported. Published 2026-05.
 ## rl-or-data-reward-is-right-or-nothing
 The study of GRPO on 73 or 100 counting questions paid 1 for the right final number and 0 for anything else, including every attempt cut at the limit of 4,352 tokens, with nothing for form.
-- status: draft
+- status: checked
 - basis: The paper and the authors' code, which agree by our reading of the code; we did not run it.
   - [[sources/rl-or-data-paper]], "Prompt, scoring, and token cap" (section 2.1); "Truncation" and "Controls" (section 3.1); "Why the rule is layered" (appendix C)
   - [[sources/rl-or-data-code-592b221]], rewards.py, `verify_binary`, and verify.py, `verify`

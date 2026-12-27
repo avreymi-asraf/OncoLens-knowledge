@@ -385,3 +385,37 @@ In single GRPO runs of 300 steps, 100 questions of mixed difficulty took Qwen3-4
   - [[sources/learning-from-less-paper]], tables 1 and 2; "Training-Time Observations" and "Test-Time Generalization" of section 4.1.1; "Training Configuration" (section 3.3); "Robustness considerations"
   - [[sources/rl-or-data-paper]], section 3.3; table 2, for the untrained 67.3%; table 3, "Mixed-difficulty data"; table 8; section 2.2 and section 5, "Task and model", for the set-up
 - conditions: The run on 100 easy questions fell after its peak at step 150 (validation reward 0.89 to 0.59 at step 300), so the gap rests partly on one failed run. In the second study none of three such runs fell below the untrained score, and mixed questions led by 4.4 points, short of its criterion, with easy-only seeds between 70.0% and 77.7%. In the first study mixed questions did not win everywhere at 100: they lost on graphs (29.1% against 33.3%), though they won on spatial questions (56.6% against 49.9%). With the steps fixed, more mixed questions did worse in counting: 35.5% at 500. The first paper's own text gives 50.0%, 50.5% and 40.0% for the mixed counting models where its table 2 gives 44.2, 43.4 and 35.5. LoRA of rank 64, learning rate 5e-5, 8 attempts per question (spatial: 1,000 steps, 5 attempts); four A100, 5 to 12 hours a run. Published 2026-04 and 2026-10.
+
+## alden-settings
+ALDEN trained Qwen2.5-VL-7B to search one document and open its pages by number with PPO, using a second 7B as critic and no supervised stage, on 30,728 questions with one attempt at each per pass, 128 a step, at a learning rate of 1e-6.
+- status: draft
+- basis: One paper, accepted at ACL 2026, reporting its own runs. The single attempt per question, the two passes and step 479 are from the released code, which we read and did not run, and which was changed after the first results. The counts of documents and evidence pages are ours, on the released file of 30,612 questions. That there was no supervised stage, and that all parameters were trained, is our reading: the paper and the configuration name no such stage and no adapter.
+  - [[sources/alden-paper]], appendix D; section 3.1 for the growing context; section 5.1, "Implementation Details"; appendix A.1 for the 30,728; table 6
+  - [[sources/alden-code-d4486b7]], qwen2_5_vl_7b_doc_agent_ppo.sh (`ROLLOUT_N`, `ROLLOUT_BATCH_SIZE`, `--nodes`, `--gpus-per-node`, `-t`); config_ppo.yaml (`bi_level_gae`, `freeze_vision_tower`, `total_episodes`); qwen2_5_vl_7b_doc_agent_generation.sh, for step 479
+  - [[sources/alden-released-data-count]], table A, row of the training file, and table D
+- conditions: Pages are images, and every page opened stays in the context: at most 6 turns and 19,000 tokens an attempt, one page shown per search. Step 479 of 128 questions is about two passes. The questions come from 4,586 documents; of those with an answer 95% need a single page. Critic at 1e-5; advantages computed first over turns (discount 0.9), then over tokens. 16 A100 of 80 GB; time and cost not reported, and the released script asks for 8 GPUs for at most 48 hours. Published 2025-10 and 2026-07, code of 2026-04.
+
+## alden-gain
+On five sets of questions about long documents ALDEN's 7B averaged 41.0% right answers, against 37.8% for the same model answering untrained from pages retrieved once, and 26.5% from the whole document (32.8% after supervised training).
+- status: draft
+- basis: One paper, reporting its own runs, without intervals. The untrained model was never scored in the same loop of searching and opening pages, which a reviewer of the first submission had asked for, so what the training by itself adds is not known.
+  - [[sources/alden-paper]], table 1, rows "ALDEN (ColQwen)", "M3DocRAG (ColQwen)", "Qwen2.5-VL-7B-Instruct" and "Qwen2.5-VL-7B-Instruct-SFT"; section 5.1 for the shared model, the top-2 pages and the judge; appendix C, "M3DocRAG" and "Qwen2.5-VL-7B with supervised learning"
+  - [[sources/alden-iclr-reviews]], note 2qLW93IoCo, weakness 2 and question 3
+  - [[sources/alden-released-data-count]], table B
+- conditions: Judged by GPT-4o. The retrieval baseline used the same retriever and 2 pages; ALDEN collected 1.87 on average. It lost to that baseline on one of the five sets (34.5% against 35.0%, scientific papers). With the weaker retriever of its training it had 38.6%. With text from OCR beside the images it had 44.6%, against 41.5% for MDocAgent, a prompted pipeline. None of the documents of these sets is in the released training file, by our count of names. Settings and compute: [[claims/reinforcement-learning#alden-settings]]. Published 2025-10 and 2026-07.
+
+## opening-pages-by-number-added-six-points
+Without the action that opens a page by its number, ALDEN trained with search alone averaged 32.2% instead of 38.6%, the largest loss among its ablations.
+- status: draft
+- basis: One paper, reporting its own runs, one per arm. The remark on what else favours the action is ours.
+  - [[sources/alden-paper]], table 2, rows "Full ALDEN" and "w/o Fetch"; table 3 and "Fetch vs. Search" (section 5.4); section 4.1, "Fetch", for the page numbers shown with search results; section 5.1, "Datasets", for the rewritten questions; table 6
+  - [[sources/alden-paper-v1]], the sentence on DUDE-sub, for the 480 and 480 questions
+- conditions: The loss was 3.4 to 9.9 points on each of the five sets. On 960 other questions, half of which name a page or need the neighbouring one, accuracy was 54.5% without and 65.3% with it, and the share of evidence pages found 47.1% and 59.8%; the two halves are not reported apart. Search results show their page number, so the agent can step to the next page. About 17% of the training questions name a page, partly written in for this purpose. Qwen2.5-VL-7B, PPO, one page per search; settings and compute: [[claims/reinforcement-learning#alden-settings]]. Published 2025-10 and 2026-07.
+
+## grpo-search-agent-ended-below-prompted-retrieval
+In the ALDEN study a search agent trained with GRPO on a reward for the final answer alone averaged 30.2%, below the 37.8% of the same 7B answering untrained from pages retrieved once with the same retriever.
+- status: draft
+- basis: One paper, reporting its own runs, one per arm. The authors blame the reward. That the arm cannot single out the reward or the algorithm is our remark: it was also denied the action that opens a page, as only the first version says.
+  - [[sources/alden-paper]], table 1, rows "GRPO (ColQwen)" and "M3DocRAG (ColQwen)"; table 2, row "w/o Cross-level Reward"; section 5.1, for the shared model and the top-2 pages; appendix C, "M3DocRAG" and "To isolate the impact of our reward function"
+  - [[sources/alden-paper-v1]], "a Search-only ALDEN variant trained with GRPO"
+- conditions: Below on each of the five sets, by 5.1 to 14.1 points. ALDEN's own PPO with a reward for the answer alone reached 35.6%, with that extra action and a weaker retriever. No GRPO run with rewards per turn is reported, nor the attempts per question, steps, learning rate or curve of this one. Qwen2.5-VL-7B, pages as images, judged by GPT-4o; hardware as in [[claims/reinforcement-learning#alden-settings]], time and cost not reported. Published 2025-10 and 2026-07.

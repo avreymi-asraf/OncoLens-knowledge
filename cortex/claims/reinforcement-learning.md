@@ -316,7 +316,7 @@ On two of the three models in that study the gain was mostly learning to answer 
 
 ## fhir-agent-settings
 Qwen3-8B was trained with GRPO to answer questions over one patient's structured hospital record with a retrieval tool and a Python tool, in at most 6 turns and 12,000 tokens, for 3,000 steps with 8 attempts at each question.
-- status: draft
+- status: checked
 - basis: One paper, accepted at ICML 2026, reporting its own runs; no code was found. The number of training questions is our count in the benchmark's file, on the assumption that its training split was used; the passes and the attempts are our arithmetic. That there was no supervised stage is our reading: the paper describes none.
   - [[sources/fhir-agent-paper]], section 3.2, "Environment and tools", and the first paragraph of 3.2 for the turns; section 3.3, "Formulation" and the last paragraph; section 4.2, first paragraph and recipe 3; caption of figure 4
   - [[sources/fhir-agentbench-paper]], the sentence on 3 million tokens (section 4.2)
@@ -325,16 +325,16 @@ Qwen3-8B was trained with GRPO to answer questions over one patient's structured
 
 ## fhir-agent-gain
 GRPO raised Qwen3-8B from 19.7% to 76.7% right answers on 424 questions over structured hospital records, where the best prompted model, GLM-5, had 58.7%.
-- status: draft
+- status: checked
 - basis: One paper, reporting its own runs, one per variant. That the patients are shared is our count in the benchmark's file, on the assumption that its training split was used; the authors do not mention it.
   - [[sources/fhir-agent-paper]], table 1; section 4.1; section 4.2; section 3.2, "FHIR server"; section 3.3, "LLM judge", and section 4.3, for the judge
   - [[sources/fhir-agent-paper-figures]], figure 4, steps 0 and 3000 in all columns, and step 2900 in the last
   - [[sources/fhir-agentbench-split-count]], the lines "valid questions 424", "questions on a patient also in train 424" and "same patient and same template in train 156", the first paragraph for the language, and Notes, "Limits"
-- conditions: FHIR-AgentBench, validation split, MIMIC-IV demo data, questions in English, average of five answers, right or wrong by the judge that also gave the reward. 76.7% is the best of three variants (GRPO with the looser upper clip and without groups of equal reward); plain GRPO ended at 63.9% and with the looser clip alone at 61.8% (figure 4). The paper does not say which questions it trained on: if it was the benchmark's whole training split, this is not a result on new patients, since all 424 questions are on patients who also have training questions, and 156 share both patient and question template with one. The untrained model and GLM-5 had 12 turns, the trained one 6; untrained with 6 turns it had 21.7% to 24.5% (one pass at the start of each of the three runs). Reported at a fixed step 3,000, and not at the peak of 78.8% (step 2,900). The benchmark's test split is not mentioned. The headline 50% for o4-mini is from the benchmark's paper; in the authors' own set-up it had 46.9%. Settings: [[claims/reinforcement-learning#fhir-agent-settings]]; compute not reported. Published 2026-05.
+- conditions: FHIR-AgentBench, validation split, MIMIC-IV demo data, questions in English, the Qwen3-8B figures averages of five answers (the paper gives five for its Qwen3 models only), right or wrong by the judge that also gave the reward. 76.7% is the best of three variants (GRPO with the looser upper clip and without groups of equal reward); plain GRPO ended at 63.9% and with the looser clip alone at 61.8% (figure 4). The paper does not say which questions it trained on: if it was the benchmark's whole training split, this is not a result on new patients, since all 424 questions are on patients who also have training questions, and 156 share both patient and question template with one. The untrained model and GLM-5 had 12 turns, the trained one 6; untrained with 6 turns it had 21.7% to 24.5% (one pass at the start of each of the three runs). Reported at a fixed step 3,000, and not at the peak of 78.8% (step 2,900). The benchmark's test split is not mentioned. The headline 50% for o4-mini is from the benchmark's paper; in the authors' own set-up it had 46.9%. Settings: [[claims/reinforcement-learning#fhir-agent-settings]]; compute not reported. Published 2026-05.
 
 ## fhir-agent-lead-is-in-finishing
 Counting only the answers that were submitted, the trained 8B's lead over GLM-5 shrinks from 18 points to 2 (77.9% against 76.1% right).
-- status: draft
+- status: checked
 - basis: Our reading of the exact marker positions in one figure of the paper, which gives these numbers nowhere and does not discuss them. One run of each variant.
   - [[sources/fhir-agent-paper-figures]], figure 3, the table
   - [[sources/fhir-agent-paper]], caption of figure 3, for the meaning of the markers, and section 4.1 for the 12 turns
@@ -366,7 +366,7 @@ With 73 or 100 training questions, GRPO raised Qwen3-4B-Base from 67.3% to betwe
 
 ## dropping-always-or-never-solved-questions-did-not-help
 Dropping in advance the 27 of 100 questions that untrained Qwen3-4B-Base always or never solved in 8 attempts did not help GRPO: 77.8% against 78.8% with all of them.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs, three seeds per arm. The split of the 27 into 7 always and 20 never solved, and that most of the 20 were within reach, is our arithmetic from its tables.
   - [[sources/rl-or-data-paper]], section 3.2; tables 2 and 3, "Prompt curation"; "Data splits" (section 2.1); "Difficulty tiers" (section 2.1), for the thresholds; "RFT" (section 2.2), for the 192 attempts per question; table 1 and its caption, for the 19,200 attempts and the 95 questions
 - conditions: The gap of -1.0 has an interval of -3.7 to 1.7. Both sets got the same 19,200 attempts. The authors explain it by GRPO's own filter: a group with equal rewards gives no gradient, and on the full set the share of such groups rose from 26-29% in the first 25 steps to 61-70% in the last 25. Of the 20 questions never solved in 8 attempts at least 15 were solved at least once in 192, so few were truly out of reach. Supervised training on the model's own right attempts was not helped either (66.9% against 69.6%), against the authors' registered prediction. Synthetic counting, 300 test questions, LoRA; settings and compute: [[claims/reinforcement-learning#rl-or-data-settings]]. Published 2026-10.

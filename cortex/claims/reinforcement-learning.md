@@ -388,7 +388,7 @@ In single GRPO runs of 300 steps, 100 questions of mixed difficulty took Qwen3-4
 
 ## legal-agent-settings
 Qwen3.5-9B was trained with GRPO for 40 steps as an agent that searches and reads the documents of a legal matter and hands in a written work product, paid only by an expert rubric; hardly any other setting is reported.
-- status: draft
+- status: checked
 - basis: A blog post by two companies that sell legal agents and model training, reporting their own run. No code, logs or paper were found. The counts of documents and criteria are ours, over the public tasks; which of them were used is not said. That there was no supervised stage is our reading: the post mentions none.
   - [[sources/harvey-baseten-legal-agents]], "LAB tasks are constructed to mirror", "For our experiments, we leveraged the public LAB tasks", "We wanted to see whether the same strategy" and the caption of figure 2; Notes, "Limits", for what is not reported
   - [[sources/harvey-lab-task-count]], both lines of output and the first paragraph for the language
@@ -406,7 +406,7 @@ After 40 steps of GRPO, Qwen3.5-9B met 63.0% of the rubric criteria on held-out 
 
 ## rl-moved-reading-both-ways-on-legal-tasks
 On one legal benchmark, reinforcement learning moved two agents in opposite directions, and both scored higher: Qwen3.5-9B went from searching to reading (67% fewer grep calls, over 20% more characters read), while GLM-5.1 read less (the text its tools returned fell from about 167,000 to 122,000 tokens an attempt).
-- status: draft
+- status: checked
 - basis: Two company posts, each on its own run (one of each, as far as told), put side by side by us; neither mentions the difference. The post on the 9B calls its change the strategy of the strongest models; the one on GLM-5.1 calls the opposite change learning not to "bulk-read all the files". The tokens and calls of GLM-5.1 are our reading of vector figures.
   - [[sources/harvey-baseten-legal-agents]], "We wanted to see whether the same strategy", "After 40 steps (Figure 2)" and "One caveat"
   - [[sources/applied-compute-legal-agent]], "Over the course of training, we see total tool usage fall", "GLM-5.1 improves from 0.853", "A small fraction of rollouts", "In conjunction with the analysis" and "Beyond explicit behaviors", for the 180 tasks
@@ -425,7 +425,7 @@ Reading one document per turn and replacing the history by a memo every few docu
 
 ## sft-on-passing-runs-lifted-a-27b-memo-agent
 Supervised training on teachers' fully passing runs, together with the memo harness, took Qwen3.5-27B from 76.1% to 91.2% of the rubric criteria and from none to 17.1% of legal tasks fully passed, about level with Claude Sonnet 4.6 (19.5%) and GPT-5.5 (15.7%) in the same harness.
-- status: draft
+- status: checked
 - basis: A blog post by two companies about their own product, one run as far as told. The percentages are printed in a figure and read by eye. The caption calls both 27B rows runs in the harness, but the figure labels the untrained one "Standard", so by our reading the gain is that of the harness and the training together; the authors say that the harness alone gave the 27B little.
   - [[sources/harvey-baseten-legal-agents]], from "The same compaction harness gave Qwen3.5-27B" to the caption of figure 6; Notes, "Limits"
   - [[sources/harvey-baseten-legal-agents-figures]], figure 5
@@ -442,7 +442,7 @@ ALDEN trained Qwen2.5-VL-7B to search one document and open its pages by number 
 
 ## alden-gain
 On five sets of questions about long documents ALDEN's 7B averaged 41.0% right answers, against 37.8% for the same model answering untrained from pages retrieved once, and 26.5% from the whole document (32.8% after supervised training).
-- status: draft
+- status: checked
 - basis: One paper, reporting its own runs, without intervals. The untrained model was never scored in the same loop of searching and opening pages, which a reviewer of the first submission had asked for, so what the training by itself adds is not known.
   - [[sources/alden-paper]], table 1, rows "ALDEN (ColQwen)", "M3DocRAG (ColQwen)", "Qwen2.5-VL-7B-Instruct" and "Qwen2.5-VL-7B-Instruct-SFT"; section 5.1 for the shared model, the top-2 pages and the judge; appendix C, "M3DocRAG" and "Qwen2.5-VL-7B with supervised learning"
   - [[sources/alden-iclr-reviews]], note 2qLW93IoCo, weakness 2 and question 3
@@ -451,7 +451,7 @@ On five sets of questions about long documents ALDEN's 7B averaged 41.0% right a
 
 ## opening-pages-by-number-added-six-points
 Without the action that opens a page by its number, ALDEN trained with search alone averaged 32.2% instead of 38.6%, the largest loss among its ablations.
-- status: draft
+- status: checked
 - basis: One paper, reporting its own runs, one per arm. The remark on what else favours the action is ours.
   - [[sources/alden-paper]], table 2, rows "Full ALDEN" and "w/o Fetch"; table 3 and "Fetch vs. Search" (section 5.4); section 4.1, "Fetch", for the page numbers shown with search results; section 5.1, "Datasets", for the rewritten questions; table 6
   - [[sources/alden-paper-v1]], the sentence on DUDE-sub, for the 480 and 480 questions
@@ -495,7 +495,7 @@ Raising the limit on turns in steps during GRPO, in place of a fixed limit, gave
 
 ## grpo-beat-reinforce-plus-plus-in-three-environments
 With GRPO, Qwen2.5-7B ended 8 to 16 points above the same model trained with REINFORCE++ in crafting, BabyAI and search, and a 3B by 12.5 to 47; in search REINFORCE++ left the 3B at its untrained score.
-- status: draft
+- status: checked
 - basis: One paper, reporting its own runs, one per arm. The authors explain it by GRPO's comparison of attempts at the same question. A fault that we read in the released code could explain it too: the functions for REINFORCE++ and PPO multiply the task's reward by a mask that is zero where the reward is put, and GRPO's does not. Whether the paper's runs had it is not known; the gains of REINFORCE++ in the other cases speak against it.
   - [[sources/agentgym-rl-paper]], section 6.2 and table 2; table 4; tables 1, 6 and 7 for the untrained models
   - [[sources/agentgym-rl-code-82402a9]], `compute_reinforce_plus_plus_outcome_advantage`, `compute_gae_advantage_return`, `compute_grpo_outcome_advantage`, `agent_step`, the line `reward_tensor[i, valid_response_length[i].item() - 1]`, `add_user_message`; README, line 100

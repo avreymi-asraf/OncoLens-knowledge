@@ -160,7 +160,7 @@ A LoRA GRPO run on Qwen3-4B-Base collapsed at about step 150 when the library me
 
 ## penalty-on-read-pages-prevented-collapse-at-large-batches
 In ALDEN's training with 512 questions a step, the run without a KL penalty on the page images the agent had read lost its answer reward between steps 48 and 50 (0.35 to 0.04), while the run with it rose to about 0.49 by step 85.
-- status: draft
+- status: checked
 - basis: One paper, one run each, shown in a figure; the values are ours, read from the vector file. The authors explain it by drift of the visual representations. That text is exempt is our reading of the released code, which we did not run.
   - [[sources/alden-training-curves]], panel a, "without VSA raw" (steps 44 to 50) and "with VSA smooth"; panel c, for the drift
   - [[sources/alden-paper]], "Effect of Visual Semantic Anchoring" (section 5.4) for the batch of 512; table 5; appendix D for the weights

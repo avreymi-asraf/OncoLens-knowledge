@@ -230,7 +230,7 @@ ALDEN is paid at every turn: 1 for each new evidence page a search brings, up to
 
 ## paying-for-evidence-pages-added-three-points
 Paying ALDEN at each turn, mainly for the evidence pages it finds, raised its average accuracy from 35.6% with a reward for the final answer alone to 38.6%.
-- status: draft
+- status: checked
 - basis: One paper, reporting its own runs, one per arm, without intervals. The gaps by set are our subtraction. That the agent did not start to collect more pages for the pay is our reading of the count of pages.
   - [[sources/alden-paper]], table 2, rows "Full ALDEN" and "w/o Cross-level Reward"; table 4 and "Effect of Reward Design" (section 5.4); section 5.3, for what the arm leaves out
 - conditions: Five sets of questions on long documents; the gain ran from 0.6 points to 5.3. On the one set where the parts were separated, the pay per turn gave 2.6 points (48.3% to 50.9%) and the charge for repeated search words another 0.4. There the share of evidence pages found rose little (48.3% to 49.7%) and the pages collected per question fell from 1.27 to 1.22; with the charge they rose to 1.39. By our reading both arms had the critic, which spreads a late reward over earlier turns. How often the untrained agent was right is not reported. Qwen2.5-VL-7B, PPO; reward in [[claims/rl-rewards#alden-reward]], settings and compute in [[claims/reinforcement-learning#alden-settings]]. Published 2025-10 and 2026-07.

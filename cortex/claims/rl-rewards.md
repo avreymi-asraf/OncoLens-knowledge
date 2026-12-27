@@ -199,3 +199,23 @@ The study of GRPO on 73 or 100 counting questions paid 1 for the right final num
   - [[sources/rl-or-data-paper]], "Prompt, scoring, and token cap" (section 2.1); "Truncation" and "Controls" (section 3.1); "Why the rule is layered" (appendix C)
   - [[sources/rl-or-data-code-592b221]], rewards.py, `verify_binary`, and verify.py, `verify`
 - conditions: The number is looked for on an answer line, then in a box, then anywhere. An earlier rule that demanded an exact answer line had counted 3,326 right answers as wrong, and 23.6% of the questions it called hard were solved in a form it refused; it was changed before training. Two controls, one seed each, in place of the 78.7% of the right-answer reward at that seed: a random reward 47.7%, below the untrained 67.3%, and a reward for form alone 63.7%. Although cut attempts earned nothing, answers grew longer: 1.3% to 10.3% were cut on the test, by seed, against at most 3.3% after supervised training. Qwen3-4B-Base, GRPO through LoRA; settings and compute: [[claims/reinforcement-learning#rl-or-data-settings]]. Published 2026-10.
+
+## legal-agent-reward
+The legal agent on Qwen3.5-9B was paid only for its finished work, which Claude Haiku 4.5 marked against the task's expert rubric; nothing was paid for searching or reading.
+- status: draft
+- basis: A blog post by two companies, reporting their own run; no code. That the reward is the share of criteria met, and not all or nothing, is our inference: it starts at 0.31, where even Claude Sonnet 4.6 met every criterion on only 7.5% of the tasks, and a later run by the same companies was paid that share.
+  - [[sources/harvey-baseten-legal-agents]], "LAB tasks are constructed to mirror", "We wanted to see whether the same strategy" and the caption of figure 2
+  - [[sources/harvey-baseten-legal-agents-figures]], figure 2, the labels; figure 4, all-pass rate, "Standard"
+  - [[sources/harvey-lab-harness-01983e9]], docs/eval-strategies.md, for how the benchmark marks
+  - [[sources/harvey-lab-post]], "When the agent completes the task"
+  - [[sources/harvey-lab-task-count]], the line on criteria
+  - [[sources/harvey-baseten-diligence-agent]], "We trained the RLM root with GRPO"
+- conditions: A task has about 59 criteria on average, each pass or fail and of equal weight, written by experts; in the public benchmark a judge marks each by itself, on the agent's output. Whether the training marked them one by one, and whether anything was taken off for length, broken calls or running out of context, is not said. The training reward rose to 0.82 in 40 steps with no collapse in the curve. How far this judge can be trusted: [[claims/rl-rewards#small-judge-agreed-on-82-percent-of-legal-criteria]]. GRPO; what is not reported, compute included: [[claims/reinforcement-learning#legal-agent-settings]]. Published 2026-05.
+
+## small-judge-agreed-on-82-percent-of-legal-criteria
+Claude Haiku 4.5, the judge that paid the legal agent on Qwen3.5-9B, agreed with the shared verdict of two frontier models on only 82% of the criteria, where GPT-5 Mini and Claude Sonnet 4.6 stayed above 97%.
+- status: draft
+- basis: A company's report on its own test, published a month after the post on the 9B and apart from it; that Haiku 4.5 was the judge there is from the other post, and putting the two together is ours. The reference is the agreement of two models, not of lawyers.
+  - [[sources/applied-compute-legal-agent]], "Since LAB utilizes LLM-as-a-Judge", "GPT-5.5 xhigh and Claude Opus 4.7 Max agreed" and "Given the high alignment"; Notes, "Limits", for the two versions of the report
+  - [[sources/harvey-baseten-legal-agents]], the caption of figure 2
+- conditions: A "50-point subset" of the Legal Agent Benchmark, over 2,500 criteria, each judge run three times; the two frontier models, GPT-5.5 and a Claude Opus, agreed with each other on over 95%. GPT-5 Nano, also small, had 95%, so size alone does not decide. Whether Haiku was too strict or too lenient is not said, nor how many criteria it was given at once; what its errors did to the 9B was not measured. Giving GPT-5 Mini 16 criteria per call cost 40 times less than Sonnet with one per call. Published 2026-06.

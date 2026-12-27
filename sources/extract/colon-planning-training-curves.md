@@ -12,7 +12,7 @@ route: file
 # The colon cancer planning paper: training curves read as numbers, with four runs the paper does not show
 
 ## Notes
-**What it is and what it can establish:** Training reward and number of queries by step for Llama-3.1-8B-Instruct. The folder llama_grpo_vs_gdpo is the paper's figures 2 and 4. The folder mu1_vs_mu3 is in the package and not in the paper: GRPO and GDPO, each at mu = 3 and mu = 1.
+**What it is and what it can establish:** Training reward and number of queries by step. The folder llama_grpo_vs_gdpo is the paper's figures 2 and 4, for Llama-3.1-8B-Instruct. The folder mu1_vs_mu3 is in the package and not in the paper: GRPO and GDPO, each at mu = 3 and mu = 1. Its figures name no model; that these runs are Llama-3.1-8B-Instruct is our inference (their smoothed training reward is 0.33 to 0.35 at step 15, where the untrained Llama scores 0.339 and the other two models about 0, by table 1 of the paper).
 
 **What mu is:** Our inference, from the paper's appendix E ("three inner optimization steps"): the number of updates made on each group of attempts. The files do not define it, and the source of the paper does not use the letter for this.
 

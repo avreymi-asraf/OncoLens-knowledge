@@ -42,7 +42,7 @@ Areas of the index, which are also the categories of the claims:
 | Area | Claims file |
 |---|---|
 | Training small models for extraction | `claims/extraction-training.md` |
-| Reinforcement learning for small models and agents | `claims/reinforcement-learning.md` (recipes and results), `claims/rl-rewards.md` (rewards), `claims/rl-cost-and-stability.md` (cost, memory, stability) |
+| Reinforcement learning for small models and agents | `claims/reinforcement-learning.md` (recipes: settings and gains), `claims/rl-agent-behaviour.md` (how agents read, search and finish), `claims/rl-training-choices.md` (supervised stage, questions, algorithm), `claims/rl-rewards.md` (rewards), `claims/rl-cost-and-stability.md` (cost, memory, stability) |
 | Cancer progression: staging, response, course of disease | `claims/cancer-progression.md` |
 | Cancer treatment: lines, regimens, adverse events | `claims/cancer-treatment.md` |
 

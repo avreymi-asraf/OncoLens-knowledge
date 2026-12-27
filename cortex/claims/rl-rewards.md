@@ -102,7 +102,7 @@ The released EHRMind reward pays 1.1 for a right answer in the asked form, 0 for
 - basis: Our reading of the authors' code, which we did not run. The paper describes only a rule that checks the final answer and does not mention the penalty for form. No run with another reward is reported.
   - [[sources/ehrmind-reward-5831b41]], matching.py, medcalc.py and ehrshot.py, `compute_score` and `calculate_answer_score`; src/eval/utils.py, `check_correctness`
   - [[sources/ehrmind-paper]], section 2.2.1
-- conditions: The form is one pair of reasoning tags, then one pair of answer tags around JSON with the asked keys; for matching and diagnosis nothing may follow. Right means: a calculation inside the range the data give, or equal for whole numbers and dates; for matching and diagnosis both the number and the name of the label. Llama-3.2-3B-Instruct, GRPO, three tasks; results in [[claims/reinforcement-learning#ehrmind-rl-with-and-without-warm-up]], compute in [[claims/reinforcement-learning#ehrmind-settings]]. Paper of 2025-05, code of 2025-07.
+- conditions: The form is one pair of reasoning tags, then one pair of answer tags around JSON with the asked keys; for matching and diagnosis nothing may follow. Right means: a calculation inside the range the data give, or equal for whole numbers and dates; for matching and diagnosis both the number and the name of the label. Llama-3.2-3B-Instruct, GRPO, three tasks; results in [[claims/rl-training-choices#ehrmind-rl-with-and-without-warm-up]], compute in [[claims/reinforcement-learning#ehrmind-settings]]. Paper of 2025-05, code of 2025-07.
 
 ## memreread-reward
 MemReread pays 1 for a final answer that matches and 0 otherwise, uses the number of rereadings only to rank attempts with the same outcome, fewer being better among right answers and more being better among wrong ones, and gives a further 5% weight to the words of the right answer that a reading step adds to the memory.
@@ -199,3 +199,48 @@ The study of GRPO on 73 or 100 counting questions paid 1 for the right final num
   - [[sources/rl-or-data-paper]], "Prompt, scoring, and token cap" (section 2.1); "Truncation" and "Controls" (section 3.1); "Why the rule is layered" (appendix C)
   - [[sources/rl-or-data-code-592b221]], rewards.py, `verify_binary`, and verify.py, `verify`
 - conditions: The number is looked for on an answer line, then in a box, then anywhere. An earlier rule that demanded an exact answer line had counted 3,326 right answers as wrong, and 23.6% of the questions it called hard were solved in a form it refused; it was changed before training. Two controls, one seed each, in place of the 78.7% of the right-answer reward at that seed: a random reward 47.7%, below the untrained 67.3%, and a reward for form alone 63.7%. Although cut attempts earned nothing, answers grew longer: 1.3% to 10.3% were cut on the test, by seed, against at most 3.3% after supervised training. Qwen3-4B-Base, GRPO through LoRA; settings and compute: [[claims/reinforcement-learning#rl-or-data-settings]]. Published 2026-10.
+
+## legal-agent-reward
+The legal agent on Qwen3.5-9B was paid only for its finished work, which Claude Haiku 4.5 marked against the task's expert rubric; nothing was paid for searching or reading.
+- status: checked
+- basis: A blog post by two companies, reporting their own run; no code. That the reward is the share of criteria met, and not all or nothing, is our inference: it starts at 0.31, where even Claude Sonnet 4.6 met every criterion on only 7.5% of the tasks, and a later run by the same companies was paid that share. The 0.31, 0.82 and 7.5% are read from the post's figures, and the average of about 59 criteria a task is our count over the public tasks.
+  - [[sources/harvey-baseten-legal-agents]], "LAB tasks are constructed to mirror", "We wanted to see whether the same strategy" and the caption of figure 2
+  - [[sources/harvey-baseten-legal-agents-figures]], figure 2, the labels; figure 4, all-pass rate, "Standard"
+  - [[sources/harvey-lab-harness-01983e9]], docs/eval-strategies.md, for how the benchmark marks
+  - [[sources/harvey-lab-post]], "When the agent completes the task"
+  - [[sources/harvey-lab-task-count]], the line on criteria
+  - [[sources/harvey-baseten-diligence-agent]], "We trained the RLM root with GRPO"
+- conditions: A task has about 59 criteria on average, each pass or fail and of equal weight, written by experts; in the public benchmark a judge marks each by itself, on the agent's output. Whether the training marked them one by one, and whether anything was taken off for length, broken calls or running out of context, is not said. The training reward rose to 0.82 in 40 steps with no collapse in the curve. How far this judge can be trusted: [[claims/rl-rewards#small-judge-agreed-on-82-percent-of-legal-criteria]]. GRPO; what is not reported, compute included: [[claims/reinforcement-learning#legal-agent-settings]]. Published 2026-05.
+
+## small-judge-agreed-on-82-percent-of-legal-criteria
+Claude Haiku 4.5, the judge that paid the legal agent on Qwen3.5-9B, agreed with the shared verdict of two frontier models on only 82% of the criteria, where GPT-5 Mini and Claude Sonnet 4.6 stayed above 97%.
+- status: checked
+- basis: A report by Applied Compute on a test made in work with Harvey, one of the two authors of the post on the 9B, published a month after that post; Harvey's version of the same report says 'materially lower' where this one gives 82%. That Haiku 4.5 was the judge there is from the other post, and putting the two together is ours. The reference is the agreement of two models, not of lawyers.
+  - [[sources/applied-compute-legal-agent]], "We collaborated with Harvey", "Since LAB utilizes LLM-as-a-Judge", "GPT-5.5 xhigh and Claude Opus 4.7 Max agreed" and "Given the high alignment"; Notes, "Where it got its information" and "Limits", for the two versions of the report
+  - [[sources/harvey-baseten-legal-agents]], the caption of figure 2
+- conditions: A "50-point subset" of the Legal Agent Benchmark, over 2,500 criteria, each judge run three times; the two frontier models, GPT-5.5 and a Claude Opus, agreed with each other on over 95%. GPT-5 Nano, also small, had 95%, so size alone does not decide. Whether Haiku was too strict or too lenient is not said, nor how many criteria it was given at once; what its errors did to the 9B was not measured. Giving GPT-5 Mini 16 criteria per call cost 40 times less than Sonnet with one per call. Published 2026-06.
+
+## alden-reward
+ALDEN is paid at every turn: 1 for each new evidence page a search brings, up to 1 for opening a page by its nearness to the evidence, -1 for broken form, and at the end 5 times the F1 overlap of its answer with the right one.
+- status: checked
+- basis: The paper and the authors' code. Where they differ is our reading of the code, which we did not run and which was rewritten after the first results; the first version of the paper paid a search by the rank of the evidence pages instead, and prints the same results.
+  - [[sources/alden-paper]], section 4.2, equations 2 to 4 with the text around them, equation 5 for repeated words; appendix D, for the scale of 5 and the weight of 0.5
+  - [[sources/alden-paper-v1]], equation 5 and the sentence on NDCG@m
+  - [[sources/alden-code-d4486b7]], `for mti in range(max_turn)` in reward/function.py, with its test that the "ground_truth" is `!= 'The problem is not answerable'`, `fetch_reward`, `compute_score`, `get_f1_score`, and the commit list
+- conditions: It needs the evidence pages marked for every training question. The overlap is of characters in the paper and of words in the code. On a question without an answer no page is paid (code). Opening a page seen before is charged, by 0.5 in the paper and 1 in the code; words repeated from an earlier search are charged on those words. In the code a page next to the evidence pays at most 0.3, and an attempt that never answers gets -1. The code also has a rule the paper does not mention: declining a question that has an answer costs 5, while a wrong answer to it costs nothing; answering one that has none costs 2. Qwen2.5-VL-7B, PPO; settings and compute: [[claims/reinforcement-learning#alden-settings]]. Published 2025-10 and 2026-07, code of 2026-04.
+
+## paying-for-evidence-pages-added-three-points
+Paying ALDEN at each turn, mainly for the evidence pages it finds, raised its average accuracy from 35.6% with a reward for the final answer alone to 38.6%.
+- status: checked
+- basis: One paper, reporting its own runs, one per arm, without intervals. The gaps by set are our subtraction. That the agent did not start to collect more pages for the pay is our reading of the count of pages.
+  - [[sources/alden-paper]], table 2, rows "Full ALDEN" and "w/o Cross-level Reward"; table 4 and "Effect of Reward Design" (section 5.4); section 5.3, for what the arm leaves out
+- conditions: Five sets of questions on long documents; the gain ran from 0.6 points to 5.3. On the one set where the parts were separated, the pay per turn gave 2.6 points (48.3% to 50.9%) and the charge for repeated search words another 0.4. There the share of evidence pages found rose little (48.3% to 49.7%) and the pages collected per question fell from 1.27 to 1.22; with the charge they rose to 1.39. By our reading both arms had the critic, which spreads a late reward over earlier turns. How often the untrained agent was right is not reported. Qwen2.5-VL-7B, PPO; reward in [[claims/rl-rewards#alden-reward]], settings and compute in [[claims/reinforcement-learning#alden-settings]]. Published 2025-10 and 2026-07.
+
+## agentgym-rl-search-reward-allows-retries
+The AgentGym-RL search agent is paid 1 when its last turn gives the exact answer and 0 otherwise, but a wrong answer costs nothing: it is told "your answer is incorrect. Please try again" and may answer again until its turns run out.
+- status: checked
+- basis: Our reading of the released code, which we did not run. The paper says only that an outcome reward between 0 and 1 comes at the end; its figure 20 shows an agent told "Incorrect" and then answering again.
+  - [[sources/agentgym-rl-search-env-d014732]], `step`; `_search`, for the three passages; Notes, "Our reading", first point, for what stays in the context; reward_score/qa_em.py, `em_check` and `compute_score_em`; reward_score/qa_em_format.py, `compute_score_em`, for the scores for form, all 0 by default
+  - [[sources/agentgym-rl-code-82402a9]], `agent_step`
+  - [[sources/agentgym-rl-paper]], section 2.1, the sentence on the outcome reward; figure 20
+- conditions: So a higher limit on turns also means more guesses with the environment's word on each, in training and in the test; how much of the scores comes from that is not measured. A turn is a thought and one search or one answer; a search brings three passages, and all turns stay in the context. Nothing is paid or taken for form, searches or length. Qwen2.5-3B and 7B, GRPO; results: [[claims/reinforcement-learning#agentgym-rl-search-gain]]; compute not reported. Code of 2025-09 and 2026-02.

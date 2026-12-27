@@ -158,3 +158,11 @@ With an exact-match reward, 77% of the groups of 5 attempts by Qwen3.5-0.8B all 
   - [[sources/small-search-agents-rollout-count]], table A, the rows "all"
   - [[sources/small-search-agents-paper]], "This subsection continues the discussion of C2" and the paragraph after it (section 6.3)
 - conditions: About 3,600 groups per reward, step 1 and every tenth step to 180, the same questions for the three rewards. By seed 76.5% to 78.5%, 52.1% to 53.6%, and 52.4% to 56.2%. MuSiQue questions that need 2 to 4 linked facts; compute of the runs in [[claims/reinforcement-learning#small-search-agent-settings]]. Paper of 2026-09, counted 2026-12-25.
+
+## rl-or-data-reward-is-right-or-nothing
+The study of GRPO on 73 or 100 counting questions paid 1 for the right final number and 0 for anything else, including every attempt cut at the limit of 4,352 tokens, with nothing for form.
+- status: draft
+- basis: The paper and the authors' code, which agree by our reading of the code; we did not run it.
+  - [[sources/rl-or-data-paper]], "Prompt, scoring, and token cap" (section 2.1); "Truncation" and "Controls" (section 3.1); "Why the rule is layered" (appendix C)
+  - [[sources/rl-or-data-code-592b221]], rewards.py, `verify_binary`, and verify.py, `verify`
+- conditions: The number is looked for on an answer line, then in a box, then anywhere. An earlier rule that demanded an exact answer line had counted 3,326 right answers as wrong, and 23.6% of the questions it called hard were solved in a form it refused; it was changed before training. Two controls, one seed each, in place of the 78.7% of the right-answer reward at that seed: a random reward 47.7%, below the untrained 67.3%, and a reward for form alone 63.7%. Although cut attempts earned nothing, answers grew longer: 1.3% to 10.3% were cut on the test, by seed, against at most 3.3% after supervised training. Qwen3-4B-Base, GRPO through LoRA; settings and compute: [[claims/reinforcement-learning#rl-or-data-settings]]. Published 2026-10.

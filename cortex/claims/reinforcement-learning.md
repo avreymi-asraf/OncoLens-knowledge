@@ -313,6 +313,7 @@ On two of the three models in that study the gain was mostly learning to answer 
   - [[sources/colon-planning-paper]], table 2, columns "Regimen" and "Complete"; equation 3 for the penalty; table 1 for the gains
   - [[sources/colon-planning-source-files]], rubric_instruction.tex, "regimen_accuracy_score", score 0
 - conditions: Per finished attempt, untrained, GRPO and GDPO: Qwen3.5-9B 3.06, 3.31 and 3.06; GLM-4-9B 3.01, 3.05 and 2.99. The patients on whom an untrained model finishes may be the easier ones, so a real gain could be hidden. The penalty for not finishing (0.4) alone accounts for 55% to 58% of the gain in reward of these two. Llama-3.1-8B is different: it finished 86% before training, and rose from 2.18 to 3.51 and 3.49. 142 test patients, three attempts each, one run per arm. Settings and compute: [[claims/reinforcement-learning#colon-planning-settings]]. Published 2026-10.
+
 ## fhir-agent-settings
 Qwen3-8B was trained with GRPO to answer questions over one patient's structured hospital record with a retrieval tool and a Python tool, in at most 6 turns and 12,000 tokens, for 3,000 steps with 8 attempts at each question.
 - status: draft

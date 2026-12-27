@@ -12,23 +12,16 @@ Asked by the owner on 2026-12-24: there are many ways to train well on a small d
 Our setting, for judging how close a recipe is: about 5,000 patients; an agent that opens a patient's documents one at a time; at first it outputs a small set of tags; a model of up to 12B, or a mixture of experts of up to about 30B.
 
 ## What we have
-Six recipes, studied with their code, are compared in [[pages/rl-recipes-that-worked-on-small-models]]. Each is close to us in one way only:
-
-- [[claims/reinforcement-learning#art-e-lifts-14b-above-o3]]: the closest form, an agent that opens emails one at a time.
-- [[claims/reinforcement-learning#demyagent-grpo-doubles-a-tool-using-4b]]: a 4B agent, on mathematics with a code tool.
-- [[claims/reinforcement-learning#grpo-after-sft-lifts-radiology-labels]]: the closest task, labels from single clinical reports.
-- [[claims/reinforcement-learning#ehrmind-rl-with-and-without-warm-up]]: health records, with and without a supervised stage; no agent.
-- [[claims/reinforcement-learning#memreread-lifts-4b-on-multi-hop]]: a 4B agent that joins facts across a long text, not a record.
-- [[claims/reinforcement-learning#small-search-agent-gain]]: three rewards compared over three seeds, on a 0.8B.
+Nine recipes, compared in [[pages/rl-recipes-that-worked-on-small-models]]. Each is close to us in one way only: an agent that opens emails (ART-E), labels from clinical reports (radiology), health records with and without a supervised stage (EHRMind), facts joined across a long text (MemReread), three rewards over three seeds (small search agent), an agent of our size (DemyAgent), and since round 3 two agents on patient data, neither of which reads a note ([[claims/reinforcement-learning#colon-planning-settings]], [[claims/reinforcement-learning#fhir-agent-settings]]), and a controlled test on 73 to 100 questions ([[claims/reinforcement-learning#rl-or-data-settings]]).
 
 What remains:
 
-- No recipe yet joins an agent, clinical documents and a model of up to 12B, or joins facts across one patient's documents.
-- The supervised stage: EHRMind compares with and without it, on a 3B that is not an agent. We found no comparison there by the size of the stage, none with labels only, and no seeds ([[claims/reinforcement-learning#ehrmind-rl-with-and-without-warm-up]]). We found no supervised start for MemReread's agent ([[claims/reinforcement-learning#memreread-settings]]), and the small search study says it ran no supervised control ([[claims/reinforcement-learning#small-search-agent-gain]]).
-- Partial credit: the runs at seeds 43 and 44 of the small search study were not scored with thinking open, as they were trained ([[claims/rl-cost-and-stability#search-agent-scored-in-another-mode]]). A larger group of attempts might cure the ties as well ([[claims/rl-rewards#exact-match-reward-last-at-every-seed]]); we found no run with one, nor with a larger model.
-- Ranking by activity: no run isolates the ranking in MemReread's reward ([[claims/rl-rewards#ranking-by-passes-cut-rereading-only-where-not-needed]]), and we found no comparison there of seeds or of amounts of data.
-- New patients: most of EHRMind's matching test pairs are on patients also used in training ([[claims/reinforcement-learning#rl-alone-gave-up-one-class]]). We found no score on new patients only.
-- How little data is enough. OpenPipe set up ART-E runs on 1 to 4,096 training questions ([[sources/art-e-later-experiments-abcbbc5]]); on 2026-12-24 we found no published result in its posts, documentation or repository, nor on the web.
+- An agent of up to 12B that opens a patient's free-text documents one at a time, or joins facts across them: none found.
+- The supervised stage: no comparison with and without it on an agent over records, none by its size, none with labels only.
+- Tied groups: no comparison of replacing them, partial credit and larger groups at an equal number of attempts ([[claims/rl-cost-and-stability#dropping-tied-groups-lifts-an-8b-agent]], [[claims/rl-rewards#exact-match-reward-last-at-every-seed]]), and none that isolates ranking by activity ([[claims/rl-rewards#ranking-by-passes-cut-rereading-only-where-not-needed]]).
+- Search against reading everything: no model trained both ways, on facts spread over several documents.
+- New patients: only the colon cancer agent is scored on them for certain ([[claims/reinforcement-learning#colon-planning-gain]]), and only by its own reward.
+- How little data is enough, counted in patients. OpenPipe set up ART-E runs on 1 to 4,096 training questions ([[sources/art-e-later-experiments-abcbbc5]]); on 2026-12-24 we found no published result.
 
 ## What would answer it
 For each recipe, the same facts: the model and its size, the amount of training data, whether supervised training came before the reinforcement learning, how the reward is built, the algorithm, the attempts per example, LoRA or all parameters, the compute, and the gain measured against what. Beside the paper, what its code, its history, its issues and its logs show that the paper does not say: what was tried and dropped, and what was changed after it failed. Then, across recipes, what repeats in those that are close to our setting.
@@ -36,16 +29,16 @@ For each recipe, the same facts: the model and its size, the amount of training 
 It is worked in rounds of two or three works, each ending in a consolidate.
 
 ## Searched
-Round 1, 2026-12-24. Web searches for GRPO recipes on small models, clinical uses of GRPO, agents that search or read documents step by step, and open training code. Chosen for this round, by closeness to our setting and by having code or records to dig in:
+- **Round 1**, 2026-12-24: ART-E, DemyAgent (Open-AgentRL), and GRPO on radiology labels (arXiv 2604.19060). Web searches for GRPO on small models, clinical uses, agents that read step by step, and open training code.
+- **Round 2**, 2026-12-25: EHRMind (arXiv 2505.24105), MemReread (arXiv 2605.10268), and the small search agent (arXiv 2609.28765), each against something round 1 left open.
+- **Round 3**, 2026-12-27: colon cancer planning (arXiv 2610.17426) and the hospital-records agent (arXiv 2605.14126), for agents on patient data; "Is it RL or Data?" (arXiv 2610.25812, with arXiv 2604.18381, which it tests), for very little data and for supervised training as the rival.
 
-- ART-E by OpenPipe: an agent that searches a mailbox and opens emails one at a time.
-- Open-AgentRL (DemyAgent-4B): an open recipe for agentic reinforcement learning on a 4B model.
-- GRPO after supervised fine-tuning for disease labels from radiology reports (arXiv 2604.19060).
+Routes that failed in round 3, all on 2026-12-27:
+- Code, models or logs of the two clinical agents: none named in the papers, none found on the web, GitHub or Hugging Face. Their arXiv source packages did help.
+- Their reviews on OpenReview (forums UNW4FCJcFg and Ep6EcExLIY): behind a browser check that a person can pass.
+- The adapters of "Is it RL or Data?" on Hugging Face: closed to us, though its code and lab notebook are public. No code found for arXiv 2604.18381.
 
-Round 2, 2026-12-25. Chosen from the list kept in round 1, each against something that round left open:
-
-- EHRMind (arXiv 2505.24105; code: github.com/linjc16/EHRMind): is the supervised stage needed. It has arms with and without it, on health records.
-- MemReread (arXiv 2605.10268): no recipe joined facts across documents. This one joins them across a long text.
-- RLVR for small search agents on Qwen3.5-0.8B (arXiv 2609.28765; code: github.com/sandheepp/reason_over_search): does partial credit help. It compares three rewards over three seeds.
-
-Seen and kept for later rounds: GRPO training dynamics for small models (arXiv 2609.39321), MM-Doc-R1 (arXiv 2604.13579), Doc-V* (arXiv 2604.13731), PaperGuide (arXiv 2601.12988), AWM (arXiv 2608.25618), Self-Credit (arXiv 2610.28388), variance-aware rubric rewards for heart questions (arXiv 2606.05174), a diagnostic-reasoning paper on MIMIC-IV (ScienceDirect S2666307426000033), github.com/armaanxd/ehr-rl-agent (a plan for an EHR agent on MedAgentBench, no results yet), github.com/AnZhong24/mini-agent-rl, the Search-R1 reproduction huggingface.co/orbit-ai/searchr1-repro-4b, RL-Factory, and the survey of 16 open RL libraries at huggingface.co/blog/async-rl-training-landscape.
+Leads for later rounds:
+- *On patient data:* GatorOnco (arXiv 2608.09142; an 8B for colorectal cancer treatment, a supervised stage and then GRPO with a search over guidelines, 395 patients), arXiv 2607.01470 (Qwen3-8B on FHIR, where reinforcement learning is said to end below supervised training), MedAgentGym, a diagnostic-reasoning paper on MIMIC-IV (ScienceDirect S2666307426000033), variance-aware rubric rewards for heart questions (arXiv 2606.05174), github.com/armaanxd/ehr-rl-agent (a plan, no results yet).
+- *Agents that read documents:* MM-Doc-R1 (arXiv 2604.13579), Doc-V* (arXiv 2604.13731), PaperGuide (arXiv 2601.12988), the Search-R1 reproduction huggingface.co/orbit-ai/searchr1-repro-4b, github.com/AnZhong24/mini-agent-rl.
+- *Method:* GRPO training dynamics for small models (arXiv 2609.39321), AWM (arXiv 2608.25618), Self-Credit (arXiv 2610.28388), RL-Factory, and the survey of 16 open RL libraries at huggingface.co/blog/async-rl-training-landscape.

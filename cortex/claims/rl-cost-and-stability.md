@@ -130,3 +130,12 @@ Trained with an exact-match reward, Qwen3.5-0.8B still ran 10% to 36% of its att
 - basis: One preprint, reporting its own training logs. Why is the authors' hypothesis: under exact match a finished wrong answer and an unfinished one both earn 0.
   - [[sources/small-search-agents-paper]], "Reward density has a second, practical consequence" and "We hypothesise that the driver is the 8192-token generation cap" (section 6.4) and table 2 with the paragraph after it (appendix C); section 5.2 for the limit of 10 turns and the cost per pass
 - conditions: Limit of 8,192 tokens and 10 turns; three seeds: 9.7%, 14.1% and 35.6%. At the start 62% to 63% of attempts hit the limit at seed 44. There, after 310 steps, an attempt took 6,031 tokens and 6.2 searches with exact match, against 3,694 and 3.4 with token F1 without the floor (4,730 and 4.3 with the floor). GRPO on MuSiQue, about 120 to 140 dollars per full pass. Published 2026-09.
+
+## dropping-tied-groups-lifts-an-8b-agent
+Leaving out the groups of 8 attempts that were all right or all wrong brought an 8B agent to 77.1% after 3,000 steps of GRPO, against 61.8% for the same settings without it.
+- status: draft
+- basis: One paper, reporting its own runs, one of each. The authors call it better sample efficiency, but count steps and not attempts. The paper says only that such groups are filtered out; how the step is then filled is from the documentation of the library they used.
+  - [[sources/fhir-agent-paper]], section 4.2, the three recipes and the paragraph after them
+  - [[sources/fhir-agent-paper-figures]], figure 4, steps 0 to 1000 and step 3000
+  - [[sources/skyrl-dynamic-sampling-4e0ba0e]], first paragraph
+- conditions: Reward of 1 or 0 for the final answer. By that documentation others are sampled until the step is full, so a step with the filter costs more attempts; how many is not reported. Over the first 1,000 steps the filter brought no clear lead. The looser upper clip (0.28 in place of 0.2), which both runs have, had by itself given nothing: 61.8% against 63.9% with plain GRPO. Qwen3-8B, FHIR-AgentBench validation questions, 6 turns; settings in [[claims/reinforcement-learning#fhir-agent-settings]]; compute not reported. Published 2026-05.

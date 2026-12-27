@@ -158,3 +158,11 @@ With an exact-match reward, 77% of the groups of 5 attempts by Qwen3.5-0.8B all 
   - [[sources/small-search-agents-rollout-count]], table A, the rows "all"
   - [[sources/small-search-agents-paper]], "This subsection continues the discussion of C2" and the paragraph after it (section 6.3)
 - conditions: About 3,600 groups per reward, step 1 and every tenth step to 180, the same questions for the three rewards. By seed 76.5% to 78.5%, 52.1% to 53.6%, and 52.4% to 56.2%. MuSiQue questions that need 2 to 4 linked facts; compute of the runs in [[claims/reinforcement-learning#small-search-agent-settings]]. Paper of 2026-09, counted 2026-12-25.
+
+## fhir-agent-reward
+The FHIR agent earned 1 when its final answer had the asked form and a 72B judge model found it right against the stored answer, and 0 otherwise; nothing on the way to the answer was paid or punished.
+- status: draft
+- basis: One paper about its own runs; no code was published. That nothing else counts is our reading: the paper names no other term, although its abstract speaks of "enforcing data-integrity constraints". What the judge is shown is from the benchmark's code, whose prompt the paper says it follows.
+  - [[sources/fhir-agent-paper]], section 3.3, "LLM judge" and the last paragraph; section 4.3; abstract
+  - [[sources/fhir-agentbench-judge-bbb4290]], "Final Input" and "Core Rules" 1 and 3
+- conditions: Judge Qwen2.5-72B-Instruct, the same model in training and in evaluation. In the benchmark's prompt it sees the question, the true answer and the model's answer, and not the steps; numbers are matched after rounding to whole ones, and where no record exists a denial or a zero is right. After 3,000 steps of training against it, the judge still agreed with one physician on 96.2% of 424 answers (precision 96.7%, recall 97.4%), measured on the plain GRPO run. Qwen3-8B, GRPO; results in [[claims/reinforcement-learning#fhir-agent-gain]]; compute and the cost of the judge not reported. Published 2026-05.

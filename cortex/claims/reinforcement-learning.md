@@ -313,3 +313,43 @@ On two of the three models in that study the gain was mostly learning to answer 
   - [[sources/colon-planning-paper]], table 2, columns "Regimen" and "Complete"; equation 3 for the penalty; table 1 for the gains
   - [[sources/colon-planning-source-files]], rubric_instruction.tex, "regimen_accuracy_score", score 0
 - conditions: Per finished attempt, untrained, GRPO and GDPO: Qwen3.5-9B 3.06, 3.31 and 3.06; GLM-4-9B 3.01, 3.05 and 2.99. The patients on whom an untrained model finishes may be the easier ones, so a real gain could be hidden. The penalty for not finishing (0.4) alone accounts for 55% to 58% of the gain in reward of these two. Llama-3.1-8B is different: it finished 86% before training, and rose from 2.18 to 3.51 and 3.49. 142 test patients, three attempts each, one run per arm. Settings and compute: [[claims/reinforcement-learning#colon-planning-settings]]. Published 2026-10.
+## fhir-agent-settings
+Qwen3-8B was trained with GRPO to answer questions over one patient's structured hospital record with a retrieval tool and a Python tool, in at most 6 turns and 12,000 tokens, for 3,000 steps with 8 attempts at each question.
+- status: draft
+- basis: One paper, accepted at ICML 2026, reporting its own runs; no code was published. The number of training questions is our count in the benchmark's file, on the assumption that its training split was used; the passes and the attempts are our arithmetic. That there was no supervised stage is our reading: the paper describes none.
+  - [[sources/fhir-agent-paper]], section 3.2, "Environment and tools", and the first paragraph of 3.2 for the turns; section 3.3, "Formulation" and the last paragraph; section 4.2, first paragraph and recipe 3; caption of figure 4
+  - [[sources/fhir-agentbench-paper]], the sentence on 3 million tokens (section 4.2)
+  - [[sources/fhir-agentbench-split-count]], "train questions 2098 patients 94" and the types in the line below it, the first paragraph for the language, and Notes, "Limits"
+- conditions: MIMIC-IV demo data in FHIR format, questions in English; the answers sit in coded entries such as measurements, medications and stays, none in a note. A record averages about 3 million tokens. A retrieval loads all entries of one type for the patient into a workspace outside the model's context, and the model sees only counts, what its own code prints, and errors. Learning rate 1e-6, batch of 8, which we read as 8 questions, sampling temperature 1.0; best variant with clips of 0.2 and 0.28 and without groups of equal reward ([[claims/rl-cost-and-stability#dropping-tied-groups-lifts-an-8b-agent]]). With 2,098 training questions on 94 patients, 3,000 steps are over 11 passes and at least 192,000 attempts. Not reported: LoRA or all parameters, GPUs, time, cost. Published 2026-05.
+
+## fhir-agent-gain
+GRPO raised Qwen3-8B from 19.7% to 76.7% right answers on 424 questions over structured hospital records, where the best prompted model, GLM-5, had 58.7%.
+- status: draft
+- basis: One paper, reporting its own runs, one per variant. That the patients are shared is our count in the benchmark's file, on the assumption that its training split was used; the authors do not mention it.
+  - [[sources/fhir-agent-paper]], table 1; section 4.1; section 4.2; section 3.2, "FHIR server"
+  - [[sources/fhir-agent-paper-figures]], figure 4, step 0 in all columns, and steps 2900 and 3000 in the last
+  - [[sources/fhir-agentbench-split-count]], the lines "valid questions 424", "questions on a patient also in train 424" and "same patient and same template in train 156", the first paragraph for the language, and Notes, "Limits"
+- conditions: FHIR-AgentBench, validation split, MIMIC-IV demo data, questions in English, average of five answers, right or wrong by the judge that also gave the reward. Not a result on new patients: all 424 questions are on patients who also have training questions, and 156 share both patient and question template with one. The untrained model and GLM-5 had 12 turns, the trained one 6; untrained with 6 turns it had 21.7% to 24.5% (one pass at the start of each of the three runs). Reported at a fixed step 3,000, and not at the peak of 78.8% (step 2,900). The benchmark's test split is not mentioned. The headline 50% for o4-mini is from the benchmark's paper; in the authors' own set-up it had 46.9%. Settings: [[claims/reinforcement-learning#fhir-agent-settings]]; compute not reported. Published 2026-05.
+
+## fhir-agent-lead-is-in-finishing
+Counting only the answers that were submitted, the trained 8B's lead over GLM-5 shrinks from 18 points to 2 (77.9% against 76.1% right).
+- status: draft
+- basis: Our reading of the exact marker positions in one figure of the paper, which gives these numbers nowhere and does not discuss them.
+  - [[sources/fhir-agent-paper-figures]], figure 3, the table
+  - [[sources/fhir-agent-paper]], caption of figure 3, for the meaning of the markers, and section 4.1 for the 12 turns
+- conditions: Over all 424 questions 77.1% against 58.7%. By our division the trained model submitted on 99% of the questions, in at most 6 turns, and GLM-5 on 77%, in at most 12. Over o4-mini the lead goes from 30 points to 7 (70.8% of submitted answers right, 66% submitted), over Gemini 3 Flash from 25 to 8 (69.4%, 75% submitted). The questions left open may be the harder ones, so the scores on submitted answers can flatter the prompted models. Why they did not submit is not reported, and the figure has no such number for the untrained Qwen3 models. Qwen3-8B, GRPO, FHIR-AgentBench validation split; compute not reported. Published 2026-05.
+
+## fhir-agent-gain-by-question-type
+The FHIR agent's gain differed by type of question: 3% to 86% for finding a measurement, but 6% to 51% where two kinds of record must be joined, and 58% to 73%, after a fall to 37%, where the right answer is that nothing is recorded.
+- status: draft
+- basis: Our reading of the exact points of the paper's curves, one run. The authors say themselves that questions that follow a reference do worst; they also write that the model first learns to answer "nothing recorded", which their curve does not show: it falls between steps 100 and 700.
+  - [[sources/fhir-agent-paper-figures]], figure 7, columns Observation, Medication and Empty, steps 0, 100, 700 and 3000; the line "At step 0" below it; figure 6
+  - [[sources/fhir-agent-paper]], section 4.4, second to fourth paragraph, and caption of figure 7
+- conditions: Observation (155 questions), Medication (71, where a request must be matched to the drug it refers to) and Empty (110, whose right answer is that no record exists), of the 424 validation questions; each point is one pass over them. Of the untrained model's 95 right answers 64 were on Empty. On the joined questions the trained model ended about level with o4-mini (50.1% against 47.9%). On Empty it ended far above o4-mini and GLM-5 (74.2% against 38.2% and 39.1%). Qwen3-8B, GRPO, best variant; compute not reported. Published 2026-05.
+
+## fhir-agent-supervised-start-in-a-draft
+In a draft note left out of the paper, the authors of the FHIR agent write that supervised training on a stronger model's runs alone did not score well, but that reinforcement learning after it converged faster and ended higher than their best run without it.
+- status: draft
+- basis: Weak: a commented-out section in the TeX source on arXiv, with no numbers and a placeholder for the results. The authors did not publish it and do not say why. First-hand, but not a report they stand behind.
+  - [[sources/fhir-agent-tex-draft]], both paragraphs
+- conditions: Qwen3-8B; the correct runs, of at most six turns, out of 1,000 that GLM-5 made on the first 1,000 training questions, their number left open ("XX"); LoRA of rank 16, learning rate 2e-4. The run without the stage is the one with 76.7% ([[claims/reinforcement-learning#fhir-agent-gain]]). Scores, seeds and compute are not given. Source of 2026-05.

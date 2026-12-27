@@ -183,3 +183,10 @@ Under one reward whose judge is told to punish needless questions, GRPO halved t
   - [[sources/colon-planning-source-files]], rubric_instruction.tex, points 6 and 7
   - [[sources/colon-planning-training-curves]], llama_grpo_vs_gdpo/average_queries.pdf, row GDPO
 - conditions: Information score 2.12 untrained, 2.75 with GRPO, 2.95 with GDPO, of 5. In training the GDPO policy went down to about 6 questions near step 440 and up to 13 near step 606. The other two models moved less: Qwen3.5-9B 7.26 to 6.96 and 7.96, GLM-4-9B 10.40 to 8.07 and 8.19. The prompted GPT-5.2 asked 38.41 and had the highest information score, 2.98. 142 test patients. Settings and compute: [[claims/reinforcement-learning#colon-planning-settings]]. Published 2026-10.
+## fhir-agent-reward
+The FHIR agent earned 1 when its final answer had the asked form and a 72B judge model found it right against the stored answer, and 0 otherwise; nothing on the way to the answer was paid or punished.
+- status: draft
+- basis: One paper about its own runs; no code was published. That nothing else counts is our reading: the paper names no other term, although its abstract speaks of "enforcing data-integrity constraints". What the judge is shown is from the benchmark's code, whose prompt the paper says it follows.
+  - [[sources/fhir-agent-paper]], section 3.3, "LLM judge" and the last paragraph; section 4.3; abstract
+  - [[sources/fhir-agentbench-judge-bbb4290]], "Final Input" and "Core Rules" 1 and 3
+- conditions: Judge Qwen2.5-72B-Instruct, the same model in training and in evaluation. In the benchmark's prompt it sees the question, the true answer and the model's answer, and not the steps; numbers are matched after rounding to whole ones, and where no record exists a denial or a zero is right. After 3,000 steps of training against it, the judge still agreed with one physician on 96.2% of 424 answers (precision 96.7%, recall 97.4%), measured on the plain GRPO run. Qwen3-8B, GRPO; results in [[claims/reinforcement-learning#fhir-agent-gain]]; compute and the cost of the judge not reported. Published 2026-05.

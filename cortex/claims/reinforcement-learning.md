@@ -347,12 +347,6 @@ The FHIR agent's gain differed by type of question: 3% to 86% for finding a meas
   - [[sources/fhir-agent-paper]], section 4.4, second to fourth paragraph, and caption of figure 7
 - conditions: Observation (155 questions), Medication (71, where a request must be matched to the drug it refers to) and Empty (110, whose right answer is that no record exists), of the 424 validation questions; each point is one pass over them. Of the untrained model's 95 right answers 64 were on Empty. On the joined questions the trained model ended about level with o4-mini (50.1% against 47.9%). On Empty it ended far above o4-mini and GLM-5 (74.2% against 38.2% and 39.1%). Qwen3-8B, GRPO, best variant; compute not reported. Published 2026-05.
 
-## fhir-agent-supervised-start-in-a-draft
-In a draft note left out of the paper, the authors of the FHIR agent write that supervised training on a stronger model's runs alone did not score well, but that reinforcement learning after it converged faster and ended higher than their best run without it.
-- status: draft
-- basis: Weak: a commented-out section in the TeX source on arXiv, with no numbers and a placeholder for the results. The authors did not publish it and do not say why. First-hand, but not a report they stand behind.
-  - [[sources/fhir-agent-tex-draft]], both paragraphs
-- conditions: Qwen3-8B; the correct runs, of at most six turns, out of 1,000 that GLM-5 made on the first 1,000 training questions, their number left open ("XX"); LoRA of rank 16, learning rate 2e-4. The run without the stage is the one with 76.7% ([[claims/reinforcement-learning#fhir-agent-gain]]). Scores, seeds and compute are not given. Source of 2026-05.
 ## rl-or-data-settings
 On 73 or 100 questions of a synthetic counting task, Qwen3-4B-Base was trained by GRPO through LoRA of rank 64, with 8 attempts on each of 8 questions a step for 300 steps at a learning rate of 5e-5, and no supervised stage before.
 - status: draft

@@ -158,3 +158,28 @@ With an exact-match reward, 77% of the groups of 5 attempts by Qwen3.5-0.8B all 
   - [[sources/small-search-agents-rollout-count]], table A, the rows "all"
   - [[sources/small-search-agents-paper]], "This subsection continues the discussion of C2" and the paragraph after it (section 6.3)
 - conditions: About 3,600 groups per reward, step 1 and every tenth step to 180, the same questions for the three rewards. By seed 76.5% to 78.5%, 52.1% to 53.6%, and 52.4% to 56.2%. MuSiQue questions that need 2 to 4 linked facts; compute of the runs in [[claims/reinforcement-learning#small-search-agent-settings]]. Paper of 2026-09, counted 2026-12-25.
+
+## colon-planning-reward
+The colon cancer agent is paid once, at the end: GPT-5.2 compares the whole attempt with the plan and reasons of the patient's own doctor and gives 0 to 5 for information gathering, treatment and reasoning; the sum over 15 is the reward, less 0.4 for no recommendation and 0.2 for any error from the parser.
+- status: draft
+- basis: The paper, and the judge's prompt in its source package. Only the two penalties are checked by rule; the rest is the judge's opinion. The reference was itself extracted from the notes by GPT-5.2, and no check of it is reported.
+  - [[sources/colon-planning-paper]], section 4.4, equation 3; appendix E for the judge; appendix A for the reference
+  - [[sources/colon-planning-source-files]], rubric_instruction.tex, points 4, 6 and 7 and the three scores
+- conditions: An equivalent regimen can still earn 4 of 5. The information score punishes both deciding too early and asking on after enough is known; timing also counts in the other two scores. 665 patients by 8 attempts are 5,320 judged attempts per run (our arithmetic). No run leaves out a part of the reward. Llama-3.1-8B, Qwen3.5-9B and GLM-4-9B, GRPO and GDPO; compute and the cost of the judge not reported. Published 2026-10.
+
+## per-part-normalization-helped-two-of-three-models
+Normalizing each part of the reward by itself within a group (GDPO), and not only their sum (GRPO), ended higher on Llama-3.1-8B (0.609 against 0.571) and Qwen3.5-9B (0.343 against 0.199) and lower on GLM-4-9B (0.511 against 0.531).
+- status: draft
+- basis: One preprint, one run per arm, so chance is not ruled out. An unused analysis in its source package points the other way for one model; its date is not known, and the averages over its three groups are ours.
+  - [[sources/colon-planning-paper]], table 1; section 4.5 and appendix D, "GDPO", equations 16 and 17; "Limitations and Future Work" for the single runs
+  - [[sources/colon-planning-source-files]], figures/provider_figs/output.txt, last table
+- conditions: Mean reward on 142 test patients, judged by GPT-5.2. The 95% intervals, which cover patients and not training runs, are apart only for Qwen3.5-9B. In the unused analysis, on 103 of the patients, the model named gdpo_final is below grpo_final in all three groups (0.52 against 0.55 on average). Five parts: information, treatment, reasoning, finishing, form. Settings and compute: [[claims/reinforcement-learning#colon-planning-settings]]. Published 2026-10.
+
+## judged-penalty-for-needless-queries-moved-both-ways
+Under one reward whose judge is told to punish needless questions, GRPO halved the questions Llama-3.1-8B asked per patient (8.98 to 4.33) and GDPO raised them (to 11.20), and the judge's information score rose with both.
+- status: draft
+- basis: One preprint, reporting its own runs, one per arm. The abstract speaks of a falling number of queries for the GDPO policy; its table and its curve show that it fell and then rose.
+  - [[sources/colon-planning-paper]], table 5 and appendix H; the abstract, for the sentence on queries
+  - [[sources/colon-planning-source-files]], rubric_instruction.tex, points 6 and 7
+  - [[sources/colon-planning-training-curves]], llama_grpo_vs_gdpo/average_queries.pdf, row GDPO
+- conditions: Information score 2.12 untrained, 2.75 with GRPO, 2.95 with GDPO, of 5. In training the GDPO policy went down to about 6 questions near step 440 and up to 13 near step 606. The other two models moved less: Qwen3.5-9B 7.26 to 6.96 and 7.96, GLM-4-9B 10.40 to 8.07 and 8.19. The prompted GPT-5.2 asked 38.41 and had the highest information score, 2.98. 142 test patients. Settings and compute: [[claims/reinforcement-learning#colon-planning-settings]]. Published 2026-10.

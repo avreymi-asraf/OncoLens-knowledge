@@ -385,3 +385,48 @@ In single GRPO runs of 300 steps, 100 questions of mixed difficulty took Qwen3-4
   - [[sources/learning-from-less-paper]], tables 1 and 2; "Training-Time Observations" and "Test-Time Generalization" of section 4.1.1; "Training Configuration" (section 3.3); "Robustness considerations"
   - [[sources/rl-or-data-paper]], section 3.3; table 2, for the untrained 67.3%; table 3, "Mixed-difficulty data"; table 8; section 2.2 and section 5, "Task and model", for the set-up
 - conditions: The run on 100 easy questions fell after its peak at step 150 (validation reward 0.89 to 0.59 at step 300), so the gap rests partly on one failed run. In the second study none of three such runs fell below the untrained score, and mixed questions led by 4.4 points, short of its criterion, with easy-only seeds between 70.0% and 77.7%. In the first study mixed questions did not win everywhere at 100: they lost on graphs (29.1% against 33.3%), though they won on spatial questions (56.6% against 49.9%). With the steps fixed, more mixed questions did worse in counting: 35.5% at 500. The first paper's own text gives 50.0%, 50.5% and 40.0% for the mixed counting models where its table 2 gives 44.2, 43.4 and 35.5. LoRA of rank 64, learning rate 5e-5, 8 attempts per question (spatial: 1,000 steps, 5 attempts); four A100, 5 to 12 hours a run. Published 2026-04 and 2026-10.
+
+## agentgym-rl-settings
+AgentGym-RL trained Qwen2.5-3B and 7B-Instruct by GRPO, with no supervised stage, 8 attempts per task and a learning rate of 1e-6, and in its search task raised the 7B model's limit on turns from 5 to 8 at step 200 and to 10 at step 300.
+- status: draft
+- basis: One paper, reporting its own runs. The released scripts differ from it, as given below. That there was no supervised stage, that all weights are trained, one environment per run, and the share of the questions seen are our reading and arithmetic; the length of the runs is read off a figure.
+  - [[sources/agentgym-rl-paper]], abstract ("from scratch"); "Baselines and backbone models" (section 5.1); table 1, last rows; appendix E, first line and the "Settings" of the five environments
+  - [[sources/agentgym-rl-paper-figures]], figure 4, right (turns used, last step 370)
+  - [[sources/agentgym-rl-code-82402a9]], ScalingInter-RL/searchqa_train.sh; `class StepRoundsScheduler`; the search for "lora"; `update_policy` and the search for "ppo_epochs"
+  - [[sources/agentgym-rl-data-counts]], first table and the line on searchqa_train
+- conditions: KL weight 1e-3, temperature 1.0. The run with a fixed limit had 5 turns in search; both were tested with 10. Other environments, fixed limit and raised one: web sites 15, or 8, 12, 15 every 80 steps (4 attempts, learning rate 5e-7); crafting 30, or 10, 20, 30 every 100; BabyAI 20, or 6, 13, 20 every 100; SciWorld 20, or 10, 15, 20 every 200. The released search script has 4 attempts on each of 32 questions a step, raises every 100 steps, up to 512 tokens a turn and 8,192 an attempt, and one pass of 4 updates over each batch. Search had 169,615 training questions, from NQ and HotpotQA; 370 steps of 32 are 7% of them. The other sets had 372 to 2,120 tasks. A100 GPUs and Ascend 910B chips; their number, the hours and the cost are not reported. Reward: [[claims/rl-rewards#agentgym-rl-search-reward-allows-retries]]. First published 2025-09, this version 2026.
+
+## agentgym-rl-search-gain
+On 400 questions answered by searching Wikipedia, GRPO with a raised limit on turns took Qwen2.5-7B from 18.8% to 38.3% right, where the best prompted model, o3, had 49.5%.
+- status: draft
+- basis: One paper, reporting its own run, one per model, without a word on how the checkpoint was chosen. That a wrong answer could be tried again in the test too is our reading of the code. The two sets of scores that disagree are from its table 1 and our reading of its figure 5.
+  - [[sources/agentgym-rl-paper]], table 1; tables 5 to 8, column "Overall"; "Settings" of Deep Search (appendix E)
+  - [[sources/agentgym-rl-paper-figures]], figure 5, Deep Search, column 10
+  - [[sources/agentgym-rl-search-env-d014732]], `step`
+  - [[sources/agentgym-rl-data-counts]], both tables' lines on searchqa and sciworld
+- conditions: Right means an exact match at any try within 10 turns, for every model. By set the gain was uneven: NQ 18 to 52, 2Wiki 6 to 44, HotpotQA 18 to 42, PopQA 20 to 46, TriviaQA 54 to 70, but MuSiQue only 4 to 14 and Bamboogle 26 to 24 (50 questions each, MuSiQue 100). The 3B model went from 13.5% to 25.8% with a fixed limit. In figure 5, also at 10 turns, the same two 7B models have about 22% and 37%, a gain of about 15 points and not 19.5; the paper does not explain it. In the other environments the 7B went from 9.8% to 26% on web sites (50 tasks), 42% to 91% in crafting, 66.7% to 96.7% in BabyAI and 1.5% to 57% in SciWorld, where 61 of the 200 test tasks are also in the published training file. Settings and compute: [[claims/reinforcement-learning#agentgym-rl-settings]]. Published 2026.
+
+## raising-the-turn-limit-beat-a-fixed-limit
+Raising the limit on turns in steps during GRPO, in place of a fixed limit, gave Qwen2.5-7B 38.3% against 34.0% in a search task, and 2 to 6.5 points more in four other environments.
+- status: draft
+- basis: One paper, reporting its own runs, one per arm, no seeds; the gaps are of 2 to 17 test tasks (our arithmetic), so chance is not ruled out in any one environment, though all five point the same way. The authors call the method not sensitive to the schedule. The hours are read off a figure.
+  - [[sources/agentgym-rl-paper]], tables 1 and 5 to 8, the rows AgentGym-RL-7B and ScalingInter-7B; section 6.3 and table 3; section 6.5 and table 4; "Settings" in appendix E
+  - [[sources/agentgym-rl-paper-figures]], figure 8, right, step 350; figure 5, Deep Search
+  - [[sources/agentgym-rl-data-counts]], first table, for the number of test tasks
+- conditions: Web sites 26 against 22, crafting 91 against 89, BabyAI 96.7 against 92.2, SciWorld 57 against 50.5; there the fixed limit was the last step of the raised one. In search it was 5 against 5, 8, 10, both tested with 10 turns, so the fixed run never trained on the longer attempts; a run fixed at 10 collapsed ([[claims/rl-cost-and-stability#fixed-limit-of-10-turns-collapsed-a-search-agent]]). Seven schedules in search, with last limits of 9 to 15 turns, gave 36.8% to 39.1%, all above the fixed 34.0%; 5, 10, 15 was best. With PPO and REINFORCE++ raising also led, by 3 to 4 points in crafting and BabyAI and by 12.5 to 15 in SciWorld. By step 350 the raised run had taken about 3.2 hours, the one fixed at 5 about 2.7 and the one fixed at 10 about 4.6, on a number of chips not reported. Published 2026.
+
+## grpo-beat-reinforce-plus-plus-in-three-environments
+With GRPO, Qwen2.5-7B ended 8 to 16 points above the same model trained with REINFORCE++ in crafting, BabyAI and search, and a 3B by 12.5 to 47; in search REINFORCE++ left the 3B at its untrained score.
+- status: draft
+- basis: One paper, reporting its own runs, one per arm. The authors explain it by GRPO's comparison of attempts at the same question. A fault that we read in the released code could explain it too: the functions for REINFORCE++ and PPO multiply the task's reward by a mask that is zero where the reward is put, and GRPO's does not. Whether the paper's runs had it is not known; the gains of REINFORCE++ in the other cases speak against it.
+  - [[sources/agentgym-rl-paper]], section 6.2 and table 2; table 4; tables 1, 6 and 7 for the untrained models
+  - [[sources/agentgym-rl-code-82402a9]], `compute_reinforce_plus_plus_outcome_advantage`, `compute_gae_advantage_return`, `compute_grpo_outcome_advantage`, `agent_step`, the line `reward_tensor[i, valid_response_length[i].item() - 1]`, `add_user_message`; README, line 100
+- conditions: Fixed limit on turns. GRPO against REINFORCE++: 7B 89 and 73 in crafting, 92.2 and 84.4 in BabyAI, 34.0 and 24.0 in search; 3B 75 and 28, 93.3 and 70, 25.8 and 13.3 (untrained 13.5). PPO on the 7B, in another table, had 68 in crafting and 86.7 in BabyAI. Settings of the two others are not reported. Compute not reported. Published 2026.
+
+## easy-to-hard-order-added-0-3-points-in-search
+Training a search agent on easy questions first and hard ones later gave 38.6% on 400 questions, against 38.3% for raising the limit on turns and 34.0% for a fixed limit.
+- status: draft
+- basis: The authors' reply to the reviewers, one number per arm, no seeds; it is not in the published paper. They call it a modest gain that costs extra work. Whether the order was used together with the raised limit or in its place is not clear from their words. That the model is Qwen2.5-7B is our inference from the rows beside it.
+  - [[sources/agentgym-rl-openreview-reply]], "#3 Experiments of the design for initial-stage"
+  - [[sources/agentgym-rl-paper]], "Settings" of Deep Search (appendix E), for the 400 questions; table 1, for the 7B rows
+- conditions: 0.3 points are one question of 400 (our arithmetic). Questions were sorted by the share of 16 attempts that were right: easy 70% to 100%, medium 30% to 70%, hard below 30%; by which model, how many were sorted and at which step the change came is not said. Random order with a reward of 0.6, 0.8 or 1.0 for an easy, medium or hard question gave 37.8%. GRPO; settings: [[claims/reinforcement-learning#agentgym-rl-settings]]; compute not reported. Reply of 2025-11.

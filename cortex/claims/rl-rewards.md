@@ -199,3 +199,12 @@ The study of GRPO on 73 or 100 counting questions paid 1 for the right final num
   - [[sources/rl-or-data-paper]], "Prompt, scoring, and token cap" (section 2.1); "Truncation" and "Controls" (section 3.1); "Why the rule is layered" (appendix C)
   - [[sources/rl-or-data-code-592b221]], rewards.py, `verify_binary`, and verify.py, `verify`
 - conditions: The number is looked for on an answer line, then in a box, then anywhere. An earlier rule that demanded an exact answer line had counted 3,326 right answers as wrong, and 23.6% of the questions it called hard were solved in a form it refused; it was changed before training. Two controls, one seed each, in place of the 78.7% of the right-answer reward at that seed: a random reward 47.7%, below the untrained 67.3%, and a reward for form alone 63.7%. Although cut attempts earned nothing, answers grew longer: 1.3% to 10.3% were cut on the test, by seed, against at most 3.3% after supervised training. Qwen3-4B-Base, GRPO through LoRA; settings and compute: [[claims/reinforcement-learning#rl-or-data-settings]]. Published 2026-10.
+
+## agentgym-rl-search-reward-allows-retries
+The AgentGym-RL search agent is paid 1 when its last turn gives the exact answer and 0 otherwise, but a wrong answer costs nothing: it is told "your answer is incorrect. Please try again" and may answer again until its turns run out.
+- status: draft
+- basis: Our reading of the released code, which we did not run. The paper says only that an outcome reward between 0 and 1 comes at the end; its figure 20 shows an agent told "Incorrect" and then answering again.
+  - [[sources/agentgym-rl-search-env-d014732]], `step`; reward_score/qa_em.py, `em_check` and `compute_score_em`; reward_score/qa_em_format.py, `compute_score_em`, for the scores for form, all 0 by default
+  - [[sources/agentgym-rl-code-82402a9]], `agent_step`
+  - [[sources/agentgym-rl-paper]], section 2.1, the sentence on the outcome reward; figure 20
+- conditions: So a higher limit on turns also means more guesses with the environment's word on each, in training and in the test; how much of the scores comes from that is not measured. A turn is a thought and one search or one answer; a search brings three passages of Wikipedia, and all turns stay in the context. Nothing is paid or taken for form, searches or length. Qwen2.5-3B and 7B, GRPO; results: [[claims/reinforcement-learning#agentgym-rl-search-gain]]; compute not reported. Code of 2025-09 and 2026-02.

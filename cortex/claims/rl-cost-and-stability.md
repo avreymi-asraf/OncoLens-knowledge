@@ -133,14 +133,14 @@ Trained with an exact-match reward, Qwen3.5-0.8B still ran 10% to 36% of its att
 
 ## three-updates-per-group-collapsed-where-one-did-not
 In curves that the colon cancer planning study left out of its paper, a model trained with 3 updates on each group of attempts collapsed under both GRPO and GDPO, while with 1 update neither did within the 665 steps.
-- status: draft
+- status: checked
 - basis: Our reading of vector figures in the paper's source package, one run per arm. The authors do not mention these runs; they report only that GRPO collapsed late in the published pair. That "mu" in the figures is the number of updates per group is our inference from the paper's "three inner optimization steps". The figures name no model; that these runs are Llama-3.1-8B-Instruct is our inference (their smoothed training reward is 0.33 to 0.35 at step 15, where the untrained Llama scores 0.339 and the other two models about 0).
   - [[sources/colon-planning-training-curves]], mu1_vs_mu3, all four tables; llama_grpo_vs_gdpo/scalar_reward.pdf; Notes, "What mu is"
   - [[sources/colon-planning-paper]], appendix E, for the three inner steps, the checkpoints and the settings; table 1, for the untrained models; section 5, the paragraph on figure 2, for the collapse
 - conditions: Smoothed over 15 steps. With 1 update the peak training reward was lower: about 0.51 and 0.52 against 0.66 and 0.60. The reward fell from 0.56 to about 0 for GRPO between steps 530 and 560, and from 0.56 to -0.19 for GDPO between steps 460 and 500. The agent then asked 1 to 2 questions per patient where it had asked about 4. In the published pair, also with 3 updates and drawn three weeks later, GRPO fell between steps 620 and 640 and GDPO held to the end; what else changed is not known. The published checkpoints were chosen on validation patients, every 50 steps, so a late collapse need not reach the reported score. The published pair used groups of 8 attempts, a LoRA of rank 32, learning rate 1e-6, clip 0.2 and KL weight 0.01; that the unpublished runs did too is assumed. Compute not reported. Figures of 2026-08 and 2026-09, published 2026-10.
 ## dropping-tied-groups-lifts-an-8b-agent
 Leaving out the groups of 8 attempts that were all right or all wrong brought an 8B agent to 77.1% after 3,000 steps of GRPO, against 61.8% for the same settings without it.
-- status: draft
+- status: checked
 - basis: One paper, reporting its own runs, one of each. The authors call it better sample efficiency, but count steps and not attempts. The paper says only that such groups are filtered out; how the step is then filled is from the documentation of the library they used.
   - [[sources/fhir-agent-paper]], section 4.2, first paragraph, the three recipes and the paragraph after them; section 3.3, "LLM judge"; caption of figure 4
   - [[sources/fhir-agent-paper-figures]], figure 4, steps 0 to 1000 and step 3000
@@ -148,7 +148,7 @@ Leaving out the groups of 8 attempts that were all right or all wrong brought an
 - conditions: Reward of 1 or 0 for the final answer. By that documentation others are sampled until the step is full, so a step with the filter costs more attempts; how many is not reported. Over the first 1,000 steps the filter brought no clear lead. The looser upper clip (0.28 in place of 0.2), which both runs have, had by itself given nothing: 61.8% against 63.9% with plain GRPO. Qwen3-8B, FHIR-AgentBench validation questions, 6 turns; settings in [[claims/reinforcement-learning#fhir-agent-settings]]; compute not reported. Published 2026-05.
 ## lora-merged-into-16-bit-weights-collapsed-grpo
 A LoRA GRPO run on Qwen3-4B-Base collapsed at about step 150 when the library merged the adapter into 16-bit base weights before sampling; the rerun, in which the sampler applied the adapter separately, trained to the end.
-- status: draft
+- status: checked
 - basis: The author's lab notebook, on one failed run and its rerun; the paper mentions only a failed attempt. The cause is the author's diagnosis, from measurements on the saved adapters that are not public. What the library does is our reading of its code; whether the current version still harms a run was not tested.
   - [[sources/rl-or-data-notebook-592b221]], entry of 2026-09-14, "grpo_mixed_s1 collapsed at step ~150"; NOTES.md of grpo_mixed_s1 for the rerun; entry of 2026-09-17, "RFT sweeps re-selected"
   - [[sources/rl-or-data-run-reports-592b221]], section 3, all rows, for the runs after the change

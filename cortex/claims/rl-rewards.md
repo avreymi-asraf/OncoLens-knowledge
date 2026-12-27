@@ -161,7 +161,7 @@ With an exact-match reward, 77% of the groups of 5 attempts by Qwen3.5-0.8B all 
 
 ## colon-planning-reward
 The colon cancer agent is paid once, at the end: GPT-5.2 compares the whole attempt with the plan and reasons of the patient's own doctor and gives 0 to 5 for information gathering, treatment and reasoning; the sum over 15 is the reward, less 0.4 for no recommendation and 0.2 for any error from the parser.
-- status: draft
+- status: checked
 - basis: The paper, and the judge's prompt in its source package. Only the two penalties are checked by rule; the rest is the judge's opinion. The reference was itself extracted from the notes by GPT-5.2, and no check of it is reported.
   - [[sources/colon-planning-paper]], section 4.4, equation 3; appendix E for the judge, the groups of eight, the 665 steps and the choice of checkpoint; appendix A for the reference
   - [[sources/colon-planning-source-files]], rubric_instruction.tex, points 4, 6 and 7 and the three scores
@@ -169,7 +169,7 @@ The colon cancer agent is paid once, at the end: GPT-5.2 compares the whole atte
 
 ## per-part-normalization-helped-two-of-three-models
 Normalizing each part of the reward by itself within a group (GDPO), and not only their sum (GRPO), ended higher on Llama-3.1-8B (0.609 against 0.571) and Qwen3.5-9B (0.343 against 0.199) and lower on GLM-4-9B (0.511 against 0.531).
-- status: draft
+- status: checked
 - basis: One preprint, one run per arm, so chance is not ruled out. An unused analysis in its source package has the two policies it names only grpo_final and gdpo_final in the other order; that they are the Llama-3.1-8B pair is our inference from the matching policies and patient counts of the paper's appendix I. Its date is not known, and the averages over its three groups are ours.
   - [[sources/colon-planning-paper]], table 1; section 4.5 and appendix D, "GDPO", equations 16 and 17; "Limitations and Future Work" for the single runs; appendix I, with tables 6 and 7, for the policies and patient counts
   - [[sources/colon-planning-source-files]], figures/provider_figs/output.txt, last table
@@ -177,7 +177,7 @@ Normalizing each part of the reward by itself within a group (GDPO), and not onl
 
 ## judged-penalty-for-needless-queries-moved-both-ways
 Under one reward whose judge is told to punish needless questions, GRPO halved the questions Llama-3.1-8B asked per patient (8.98 to 4.33) and GDPO raised them (to 11.20), and the judge's information score rose with both.
-- status: draft
+- status: checked
 - basis: One preprint, reporting its own runs, one per arm. The abstract speaks of a falling number of queries for the GDPO policy; its table shows it ending above the untrained model, and its curve that it fell and then rose. The judge is GPT-5.2, which also made the record and the reference and is the prompted baseline of the conditions.
   - [[sources/colon-planning-paper]], table 5 and appendix H; the abstract, for the sentence on queries; appendix E for the judge; appendix A for the extraction
   - [[sources/colon-planning-source-files]], rubric_instruction.tex, points 6 and 7
@@ -185,7 +185,7 @@ Under one reward whose judge is told to punish needless questions, GRPO halved t
 - conditions: Information score 2.12 untrained, 2.75 with GRPO, 2.95 with GDPO, of 5. In training the GDPO policy went down to about 6 questions near step 440 and up to 13 near step 606. Qwen3.5-9B moved little (7.26 to 6.96 and 7.96); GLM-4-9B fell under both (10.40 to 8.07 and 8.19), by about as much as GDPO raised Llama. The prompted GPT-5.2 asked 38.41 and had the highest information score, 2.98. 142 test patients. Settings and compute: [[claims/reinforcement-learning#colon-planning-settings]]. Published 2026-10.
 ## fhir-agent-reward
 The FHIR agent earned 1 when its final answer had the asked form and a 72B judge model found it right against the stored answer, and 0 otherwise; nothing on the way to the answer was paid or punished.
-- status: draft
+- status: checked
 - basis: One paper about its own runs; no code was found. That nothing else counts is our reading: the paper names no other term, although its abstract speaks of "enforcing data-integrity constraints". What the judge is shown is from the benchmark's code, whose prompt the paper says it follows.
   - [[sources/fhir-agent-paper]], section 3.3, "LLM judge" and the last paragraph; section 4.3; abstract
   - [[sources/fhir-agentbench-judge-bbb4290]], "Final Input" and "Core Rules" 1 and 3

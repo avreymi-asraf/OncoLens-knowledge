@@ -398,7 +398,7 @@ Qwen3.5-9B was trained with GRPO for 40 steps as an agent that searches and read
 
 ## legal-agent-gain
 After 40 steps of GRPO, Qwen3.5-9B met 63.0% of the rubric criteria on held-out legal tasks, against 42.5% untrained.
-- status: draft
+- status: checked
 - basis: A blog post by two companies about their own product, one run as far as told; no error bar is given for these two numbers. That the reward in training rose further than the held-out score is our comparison; the post does not mention it, and the two may differ in judge as well as in tasks. The training reward values and the figure 1 scores are our reading of the post's figures (the figure 1 scores by eye); 42.5% and 63.0% are in the text.
   - [[sources/harvey-baseten-legal-agents]], "After 40 steps (Figure 2)", the captions of figures 1 and 2, "For our experiments, we leveraged the public LAB tasks", "The harness lifted average criterion pass rate" for the measure that counts; Notes, "Limits"
   - [[sources/harvey-baseten-legal-agents-figures]], figure 2, both labels and both lines; figure 1
@@ -416,7 +416,7 @@ On one legal benchmark, reinforcement learning moved two agents in opposite dire
 
 ## memo-harness-lifted-large-models-not-an-untrained-27b
 Reading one document per turn and replacing the history by a memo every few documents raised the share of legal tasks with every criterion met from 7.5% to 19.5% for Claude Sonnet 4.6 and from 4.2% to 15.7% for GPT-5.5, but gave an untrained Qwen3.5-27B only "minimal lift".
-- status: draft
+- status: checked
 - basis: A blog post by two companies, reporting their own runs. The percentages are printed in a figure and read by eye; the text gives the ratios 2.6 and 3.7. For the 27B there is only the phrase, with no number. Full reading and memos came together, so neither is isolated.
   - [[sources/harvey-baseten-legal-agents]], "In order to validate this hypothesis", "The harness lifted average criterion pass rate", "The same compaction harness gave Qwen3.5-27B" and the captions of figures 3 and 4; Notes, "Where the post disagrees with itself"
   - [[sources/harvey-baseten-legal-agents-figures]], figure 4; Notes, "Left out", for what stays in the context
@@ -434,7 +434,7 @@ Supervised training on teachers' fully passing runs, together with the memo harn
 
 ## alden-settings
 ALDEN trained Qwen2.5-VL-7B to search one document and open its pages by number with PPO, using a second 7B as critic and no supervised stage, on 30,728 questions with one attempt at each per pass, 128 a step, at a learning rate of 1e-6.
-- status: draft
+- status: checked
 - basis: One paper, accepted at ACL 2026, reporting its own runs. The single attempt per question, the two passes and step 479 are from the released code, which we read and did not run, and which was changed after the first results. The counts of documents and evidence pages are ours, on the released file of 30,612 questions. That there was no supervised stage, and that all parameters were trained, is our reading: the paper and the configuration name no such stage and no adapter. The order in which the advantages are computed is our reading of the code.
   - [[sources/alden-paper]], appendix D; section 3.1 for the growing context; section 5.1, "Implementation Details"; appendix A.1 for the 30,728; table 6
   - [[sources/alden-code-d4486b7]], qwen2_5_vl_7b_doc_agent_ppo.sh (`EXPERIMENT_NAME`, `ROLLOUT_N`, `ROLLOUT_BATCH_SIZE`, `--nodes`, `--gpus-per-node`, `-t`); config_ppo.yaml (`bi_level_gae`, `freeze_vision_tower`, `total_episodes`); qwen2_5_vl_7b_doc_agent_generation.sh, for step 479; `usage_top_n` in verl/workers/rollout/config.py, and Notes, "Limits", for the pages per search; Notes, "Algorithm", for the order of the advantages
@@ -460,7 +460,7 @@ Without the action that opens a page by its number, ALDEN trained with search al
 
 ## grpo-search-agent-ended-below-prompted-retrieval
 In the ALDEN study a search agent trained with GRPO on a reward for the final answer alone averaged 30.2%, below the 37.8% of the same 7B answering untrained from pages retrieved once with the same retriever.
-- status: draft
+- status: checked
 - basis: One paper, reporting its own runs, one per arm. The authors blame the reward. That the arm cannot single out the reward or the algorithm is our remark: it was also denied the action that opens a page, as only the first version says.
   - [[sources/alden-paper]], table 1, rows "GRPO (ColQwen)" and "M3DocRAG (ColQwen)"; the paragraph discussing table 1, "The larger gain over GRPO underscores the limitations of outcome-based rewards"; table 2, row "w/o Cross-level Reward"; section 5.1, for the shared model and the top-2 pages; appendix C, "M3DocRAG" and "To isolate the impact of our reward function"
   - [[sources/alden-paper-v1]], "a Search-only ALDEN variant trained with GRPO"
@@ -468,7 +468,7 @@ In the ALDEN study a search agent trained with GRPO on a reward for the final an
 
 ## agentgym-rl-settings
 AgentGym-RL trained Qwen2.5-3B and 7B-Instruct by GRPO, with no supervised stage, and in its search task, with 8 attempts per task and a learning rate of 1e-6, raised the 7B model's limit on turns from 5 to 8 at step 200 and to 10 at step 300.
-- status: draft
+- status: checked
 - basis: One paper, reporting its own runs. The released scripts differ from it, as given below. That there was no supervised stage, that all weights are trained, one environment per run, and the share of the questions seen are our reading and arithmetic; the length of the runs is read off a figure.
   - [[sources/agentgym-rl-paper]], abstract ("from scratch"); "Baselines and backbone models" (section 5.1); table 1, last rows; table 2, for the Instruct versions; appendix E, first line and the "Settings" of the five environments
   - [[sources/agentgym-rl-paper-figures]], figure 4, right (turns used, last step 370)
@@ -478,18 +478,18 @@ AgentGym-RL trained Qwen2.5-3B and 7B-Instruct by GRPO, with no supervised stage
 
 ## agentgym-rl-search-gain
 On 400 questions answered with a search tool, GRPO with a raised limit on turns took Qwen2.5-7B from 18.8% to 38.3% right, where the best prompted model, o3, had 49.5%.
-- status: draft
+- status: checked
 - basis: One paper, reporting its own run, one per model, without a word on how the checkpoint was chosen. That a wrong answer could be tried again in the test too is our reading of the code. The two sets of scores that disagree are from its table 1 and our reading of its figure 5.
   - [[sources/agentgym-rl-paper]], table 1; tables 5 to 8, column "Overall"; "Settings" of Deep Search (appendix E)
   - [[sources/agentgym-rl-paper-figures]], figure 5, Deep Search, column 10
   - [[sources/agentgym-rl-search-env-d014732]], `step`
   - [[sources/agentgym-rl-code-82402a9]], `searchqa_eval.sh`, `max_rounds`
   - [[sources/agentgym-rl-data-counts]], both tables' lines on searchqa and sciworld
-- conditions: Right means an exact match at any try within 10 turns, for every model, as the paper says (the released search evaluation script allows 30). By set the gain was uneven: NQ 18 to 52, 2Wiki 6 to 44, HotpotQA 18 to 42, PopQA 20 to 46, TriviaQA 54 to 70, but MuSiQue only 4 to 14 and Bamboogle 26 to 24 (50 questions each, MuSiQue 100). The 3B model went from 13.5% to 25.8% with a fixed limit. In figure 5, also at 10 turns, the same two 7B models have about 22% and 37%, a gain of about 15 points and not 19.5; the paper does not explain it. In the other environments the 7B went from 9.8% to 26% on web sites (50 tasks), 42% to 91% in crafting, 66.7% to 96.7% in BabyAI and 1.5% to 57% in SciWorld, where 61 of the 200 test tasks are also in the published training file. Settings and compute: [[claims/reinforcement-learning#agentgym-rl-settings]]. Published 2026.
+- conditions: The paper says that evaluation allows 10 turns (the released search evaluation script allows 30); that right means an exact match at any try is our reading of the released environment, and that the prompted models had the same retries is our assumption. By set the gain was uneven: NQ 18 to 52, 2Wiki 6 to 44, HotpotQA 18 to 42, PopQA 20 to 46, TriviaQA 54 to 70, but MuSiQue only 4 to 14 and Bamboogle 26 to 24 (50 questions each, MuSiQue 100). The 3B model went from 13.5% to 25.8% with a fixed limit. In figure 5, also at 10 turns, the same two 7B models have about 22% and 37%, a gain of about 15 points and not 19.5; the paper does not explain it. In the other environments the 7B went from 9.8% to 26% on web sites (50 tasks), 42% to 91% in crafting, 66.7% to 96.7% in BabyAI and 1.5% to 57% in SciWorld, where 61 of the 200 test tasks are also in the published training file. Settings and compute: [[claims/reinforcement-learning#agentgym-rl-settings]]. Published 2026.
 
 ## raising-the-turn-limit-beat-a-fixed-limit
 Raising the limit on turns in steps during GRPO, in place of a fixed limit, gave Qwen2.5-7B 38.3% against 34.0% in a search task, and 2 to 6.5 points more in four other environments.
-- status: draft
+- status: checked
 - basis: One paper, reporting its own runs, one per arm, no seeds; the gaps are of 2 to 17 test tasks (our arithmetic), so chance is not ruled out in any one environment, though all five point the same way. The authors call the method not sensitive to the schedule. The hours are read off a figure.
   - [[sources/agentgym-rl-paper]], tables 1 and 5 to 8, the rows AgentGym-RL-7B and ScalingInter-7B; section 6.3 and table 3; section 6.5 and table 4; "Settings" in appendix E
   - [[sources/agentgym-rl-paper-figures]], figure 8, right, step 350; figure 5, Deep Search
@@ -507,7 +507,7 @@ With GRPO, Qwen2.5-7B ended 8 to 16 points above the same model trained with REI
 
 ## easy-to-hard-order-added-0-3-points-in-search
 Training a search agent on easy questions first and hard ones later gave 38.6% on 400 questions, against 38.3% for raising the limit on turns and 34.0% for a fixed limit.
-- status: draft
+- status: checked
 - basis: The authors' reply to the reviewers, one number per arm, no seeds; it is not in the published paper. They call it a modest gain that costs extra work. Whether the order was used together with the raised limit or in its place is not clear from their words. That the model is Qwen2.5-7B is our inference from the rows beside it.
   - [[sources/agentgym-rl-openreview-reply]], "#3 Experiments of the design for initial-stage"
   - [[sources/agentgym-rl-paper]], "Settings" of Deep Search (appendix E), for the 400 questions; table 1, for the 7B rows

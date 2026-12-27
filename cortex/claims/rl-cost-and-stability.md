@@ -169,7 +169,7 @@ In ALDEN's training with 512 questions a step, the run without a KL penalty on t
 
 ## fixed-limit-of-10-turns-collapsed-a-search-agent
 In a search task, GRPO with a limit of 10 turns from the start collapsed: the training reward fell from 0.53 at step 125 to 0.01 at step 225, by when every attempt used all 10 turns, while runs with 5 turns, or 5 raised to 10, held.
-- status: draft
+- status: checked
 - basis: One paper, reporting one run per limit; the numbers are our reading of its vector figures. The authors speak of redundant and repeated actions and blame the uncertainty of long attempts. That these runs are the 7B model is our inference.
   - [[sources/agentgym-rl-paper-figures]], figure 11, both parts; figure 4, both parts; figure 8, right
   - [[sources/agentgym-rl-paper]], section 4, first passage; appendix F, the paragraph on figure 11; "Settings" in appendix E and tables 5 to 8, for the other environments

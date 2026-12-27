@@ -202,7 +202,7 @@ The study of GRPO on 73 or 100 counting questions paid 1 for the right final num
 
 ## legal-agent-reward
 The legal agent on Qwen3.5-9B was paid only for its finished work, which Claude Haiku 4.5 marked against the task's expert rubric; nothing was paid for searching or reading.
-- status: draft
+- status: checked
 - basis: A blog post by two companies, reporting their own run; no code. That the reward is the share of criteria met, and not all or nothing, is our inference: it starts at 0.31, where even Claude Sonnet 4.6 met every criterion on only 7.5% of the tasks, and a later run by the same companies was paid that share. The 0.31, 0.82 and 7.5% are read from the post's figures, and the average of about 59 criteria a task is our count over the public tasks.
   - [[sources/harvey-baseten-legal-agents]], "LAB tasks are constructed to mirror", "We wanted to see whether the same strategy" and the caption of figure 2
   - [[sources/harvey-baseten-legal-agents-figures]], figure 2, the labels; figure 4, all-pass rate, "Standard"
@@ -214,7 +214,7 @@ The legal agent on Qwen3.5-9B was paid only for its finished work, which Claude 
 
 ## small-judge-agreed-on-82-percent-of-legal-criteria
 Claude Haiku 4.5, the judge that paid the legal agent on Qwen3.5-9B, agreed with the shared verdict of two frontier models on only 82% of the criteria, where GPT-5 Mini and Claude Sonnet 4.6 stayed above 97%.
-- status: draft
+- status: checked
 - basis: A report by Applied Compute on a test made in work with Harvey, one of the two authors of the post on the 9B, published a month after that post; Harvey's version of the same report says 'materially lower' where this one gives 82%. That Haiku 4.5 was the judge there is from the other post, and putting the two together is ours. The reference is the agreement of two models, not of lawyers.
   - [[sources/applied-compute-legal-agent]], "We collaborated with Harvey", "Since LAB utilizes LLM-as-a-Judge", "GPT-5.5 xhigh and Claude Opus 4.7 Max agreed" and "Given the high alignment"; Notes, "Where it got its information" and "Limits", for the two versions of the report
   - [[sources/harvey-baseten-legal-agents]], the caption of figure 2
@@ -222,7 +222,7 @@ Claude Haiku 4.5, the judge that paid the legal agent on Qwen3.5-9B, agreed with
 
 ## alden-reward
 ALDEN is paid at every turn: 1 for each new evidence page a search brings, up to 1 for opening a page by its nearness to the evidence, -1 for broken form, and at the end 5 times the F1 overlap of its answer with the right one.
-- status: draft
+- status: checked
 - basis: The paper and the authors' code. Where they differ is our reading of the code, which we did not run and which was rewritten after the first results; the first version of the paper paid a search by the rank of the evidence pages instead, and prints the same results.
   - [[sources/alden-paper]], section 4.2, equations 2 to 4 with the text around them, equation 5 for repeated words; appendix D, for the scale of 5 and the weight of 0.5
   - [[sources/alden-paper-v1]], equation 5 and the sentence on NDCG@m
@@ -238,7 +238,7 @@ Paying ALDEN at each turn, mainly for the evidence pages it finds, raised its av
 
 ## agentgym-rl-search-reward-allows-retries
 The AgentGym-RL search agent is paid 1 when its last turn gives the exact answer and 0 otherwise, but a wrong answer costs nothing: it is told "your answer is incorrect. Please try again" and may answer again until its turns run out.
-- status: draft
+- status: checked
 - basis: Our reading of the released code, which we did not run. The paper says only that an outcome reward between 0 and 1 comes at the end; its figure 20 shows an agent told "Incorrect" and then answering again.
   - [[sources/agentgym-rl-search-env-d014732]], `step`; `_search`, for the three passages; Notes, "Our reading", first point, for what stays in the context; reward_score/qa_em.py, `em_check` and `compute_score_em`; reward_score/qa_em_format.py, `compute_score_em`, for the scores for form, all 0 by default
   - [[sources/agentgym-rl-code-82402a9]], `agent_step`
